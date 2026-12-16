@@ -26,10 +26,11 @@ You need Python 3.9 or newer and git. The dashboard also needs Node 20 or newer.
 **1. Install** the latest release, v1.1.0, with [uv](https://docs.astral.sh/uv/getting-started/installation/):
 
 ```bash
-uv tool install https://github.com/k-pulkit/session-workflow/releases/download/v1.1.0/session_workflow-1.1.0-py3-none-any.whl
+uv tool install --python 3.12 https://github.com/k-pulkit/session-workflow/releases/download/v1.1.0/session_workflow-1.1.0-py3-none-any.whl
 session-workflow install --targets claude
 ```
 
+`--python` picks the Python version the command runs on (3.9 or newer); uv downloads it if you do not have it.
 No uv? Use `pip install` with the same address instead of the first line.
 
 Pick the agents you use with `--targets`:
@@ -48,7 +49,7 @@ if you edited an installed one. Add `--dry-run` to see what would change without
 [Releases page](https://github.com/k-pulkit/session-workflow/releases/latest):
 
 ```bash
-uv tool install --reinstall https://github.com/k-pulkit/session-workflow/releases/download/v1.1.0/session_workflow-1.1.0-py3-none-any.whl
+uv tool install --reinstall --python 3.12 https://github.com/k-pulkit/session-workflow/releases/download/v1.1.0/session_workflow-1.1.0-py3-none-any.whl
 session-workflow install --targets claude
 ```
 
