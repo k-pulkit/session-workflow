@@ -1,4 +1,4 @@
-// Copied from cognitune 0.7.3, web/src/lib/zoom.ts. Changed: the localStorage key (session-ui.zoom).
+// Copied from cognitune 0.7.3, web/src/lib/zoom.ts. Changed: the localStorage key (session-ui.zoom) and the steps.
 import { useCallback, useEffect, useState } from "react";
 import { saveSetting } from "./settings";
 
@@ -7,15 +7,31 @@ import { saveSetting } from "./settings";
  * #root, so popovers portalled to <body> keep their screen positions. Kept per browser in localStorage.
  */
 const KEY = "session-ui.zoom";
-export const ZOOM_STEPS = [0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5];
+const MIN = 50, MAX = 200; // percent; the settings file takes the same range
+
+/** The next zoom level: 1% steps from 90% to 110%, where a small change shows, and 5% steps outside. */
+export function nextZoom(zoom: number, dir: 1 | -1): number {
+  const p = Math.round(zoom * 100);
+  const next = dir === 1
+    ? (p >= 90 && p < 110 ? p + 1 : Math.floor(p / 5) * 5 + 5)
+    : (p > 90 && p <= 110 ? p - 1 : Math.ceil(p / 5) * 5 - 5);
+  return Math.max(MIN, Math.min(MAX, next)) / 100;
+}
 
 function read(): number {
   try {
     const v = Number(localStorage.getItem(KEY));
-    return ZOOM_STEPS.includes(v) ? v : 1;
+    return v >= MIN / 100 && v <= MAX / 100 ? v : 1;
   } catch {
     return 1;
   }
+}
+
+let saving: ReturnType<typeof setTimeout> | undefined;
+/** One write to the settings file after the last step: a held key makes many small steps, and only the last one counts. */
+function saveSoon(z: number) {
+  clearTimeout(saving);
+  saving = setTimeout(() => saveSetting("ui.zoom", z), 300);
 }
 
 function apply(z: number) {
@@ -32,7 +48,7 @@ export function useZoom() {
   const setZoom = useCallback((z: number) => {
     setZoomState(z);
     apply(z);
-    saveSetting("ui.zoom", z);
+    saveSoon(z);
     try {
       localStorage.setItem(KEY, String(z));
     } catch {
@@ -41,10 +57,9 @@ export function useZoom() {
   }, []);
   const step = useCallback((dir: 1 | -1) => {
     setZoomState((cur) => {
-      const i = ZOOM_STEPS.indexOf(cur);
-      const next = ZOOM_STEPS[Math.max(0, Math.min(ZOOM_STEPS.length - 1, (i < 0 ? ZOOM_STEPS.indexOf(1) : i) + dir))];
+      const next = nextZoom(cur, dir);
       apply(next);
-      if (next !== cur) saveSetting("ui.zoom", next);
+      if (next !== cur) saveSoon(next);
       try {
         localStorage.setItem(KEY, String(next));
       } catch {

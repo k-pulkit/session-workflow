@@ -73,6 +73,9 @@ agent> [demo] P3/S1 build · loop | PLAN ok > SPEC ok > BUILD*(done) > REVIEW > 
        [EXECUTOR] Stopped: P3/S4 is a spike. 3 steps closed, all local commits, nothing pushed.
 ```
 
+When a phase ends (`pair` and `batch`), the agent suggests a fresh chat for the next one and gives you the line to paste. The
+files hold the plan, the decisions and the journal, so nothing is lost and the new chat does not re-read the old one.
+
 ## agent-turn keeps the agent in the flow
 
 Skills are text, and an agent can forget text. agent-turn turns the flow into state. The agent reports

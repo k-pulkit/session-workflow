@@ -256,4 +256,4 @@ A link to the alignment checks for every session.
 
 **Good to know**
 
-- Zoom is separate: `Ctrl =`, `Ctrl -`, `Ctrl 0`, or the status bar buttons.
+- Zoom is separate: `Ctrl =`, `Ctrl -`, `Ctrl 0`, or the status bar buttons. It moves by 1% from 90% to 110% and by 5% outside that.
