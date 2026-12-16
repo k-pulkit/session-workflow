@@ -33,15 +33,15 @@ attaches it to the tag's GitHub Release, beside the wheel: `session-workflow-<ve
 tools, `install.py` and a built dashboard. Download it from the Releases page, then:
 
 ```bash
-unzip session-workflow-v1.1.0.zip && cd session-workflow-v1.1.0
+unzip session-workflow-v1.1.1.zip && cd session-workflow-v1.1.1
 python3 scripts/install.py --dry-run          # same options as above
 python3 scripts/install.py                    # the dashboard too: it is already built (Node 20+)
 ```
 
-To make a release, set the version in `packages/session-ui/package.json` and the README (a test compares them), then push a tag: `git tag v1.1.0 && git push origin v1.1.0`. The repo's Actions need
+To make a release, set the version in `packages/session-ui/package.json` and the README (a test compares them), then push a tag: `git tag v1.1.1 && git push origin v1.1.1`. The repo's Actions need
 write permission (Settings, Actions, General, Workflow permissions) to create the release. To build
 the same zip locally: `python3 scripts/release.py` (after `npm run build` in `packages/session-ui`);
-it writes `dist/session-workflow-<version>.zip` (and, with `--version v1.1.0`, the wheel and its lock) and stops if a packed file holds a home path or an
+it writes `dist/session-workflow-<version>.zip` (and, with `--version v1.1.1`, the wheel and its lock) and stops if a packed file holds a home path or an
 email address.
 
 ## What each target does
@@ -110,7 +110,8 @@ calls run with no prompt. Copilot CLI has no file setting for it: start it with
 `npm install` when `package.json` or `package-lock.json` changed, `npm run build` when the build inputs changed (a hash in
 `dist/.session-workflow-build`), and `npm link` when `session-ui` does not already point at
 `packages/session-ui`; from a release, `npm ci --omit=dev` and the link, never a build. Where
-`session-ui` already links here, a rerun updates it without asking. Without Node 20 it warns and the
+`session-ui` already links here, a rerun updates it without asking. Where it runs another copy
+(an older install or a clone), the installer says so and moves it here. Without Node 20 it warns and the
 rest installs; a failed `npm link` (no write access to npm's global folder) prints the command to run.
 
 Installer and release tests: `python3 -m unittest discover -s scripts`.

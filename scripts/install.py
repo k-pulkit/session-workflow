@@ -769,6 +769,20 @@ def linked_here(pkg: Path, which) -> bool:
         return False
 
 
+def linked_elsewhere(pkg: Path, which):
+    """The folder of another copy of this dashboard that `session-ui` on PATH runs (an older install or a clone), or None."""
+    found = which("session-ui")
+    if not found or linked_here(pkg, which):
+        return None
+    for folder in Path(found).resolve().parents:
+        try:
+            if json.loads((folder / "package.json").read_text(encoding="utf-8")).get("name") == "session-ui":
+                return folder
+        except (OSError, ValueError, AttributeError):
+            continue
+    return None
+
+
 def _inputs(p: Path) -> list:
     """A build input's files: itself, or a folder's files without node_modules and dotfiles (.DS_Store)."""
     if p.is_file():
@@ -827,7 +841,7 @@ def dashboard_steps(pkg: Path, linked: bool) -> list:
 
 
 def want_dashboard(flag, linked: bool, tty: bool, ask) -> bool:
-    """--dashboard / --no-dashboard, else yes when already linked here, else ask on a terminal, else no."""
+    """--dashboard / --no-dashboard, else yes when there is one already, else ask on a terminal, else no."""
     if flag is not None:
         return flag
     if linked:
@@ -875,7 +889,12 @@ def install_dashboard(pkg: Path, steps: list, run, dry_run: bool) -> int:
         sudo = " (npm's global folder is not writable: use sudo, or set npm's prefix to a folder you own)" if "EACCES" in out else ""
         print(f"dashboard: npm link failed{sudo}; run: cd {shlex.quote(str(pkg))} && npm link\n{tail}")
         return 0
-    print("dashboard: installed; start it with: session-ui")
+    other = linked_elsewhere(pkg, shutil.which)
+    if other:
+        print(f"dashboard: installed, but `session-ui` still runs the copy in {other}: that one comes first on your PATH. "
+              f"Remove it, or run: node {shlex.quote(str(pkg / 'dist' / 'cli.js'))}")
+        return 0
+    print("dashboard: installed; start it with: session-ui (if it is running now, stop it first: it is still the old one)")
     return 0
 
 
@@ -887,7 +906,10 @@ def dashboard(repo: Path, flag, dry_run: bool) -> int:
         return 0
     linked = linked_here(pkg, shutil.which)
     hint = "dashboard: skipped; rerun with --dashboard to install session-ui"
-    would_ask = flag is None and not linked
+    other = None if linked else linked_elsewhere(pkg, shutil.which)
+    if other:
+        print(f"dashboard: session-ui now runs from {other}; this install moves it to {pkg}")
+    would_ask = flag is None and not linked and not other
     if would_ask and (dry_run or not sys.stdin.isatty()):  # a dry run, or no one to ask: never a question
         print(hint if not dry_run else "dashboard: a real run asks whether to install session-ui (--dashboard: yes)")
         return 0

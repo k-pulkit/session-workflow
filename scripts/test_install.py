@@ -690,6 +690,21 @@ class Dashboard(unittest.TestCase):
         self.assertEqual(asked, [])
         self.assertEqual(npm.calls, ["npm install"])
 
+    def test_an_older_copy_elsewhere_is_moved_here_without_asking(self):
+        pkg = make_pkg(self.root)
+        old = self.root / "old-clone"
+        (old / "dist").mkdir(parents=True)
+        (old / "package.json").write_text('{"name": "session-ui"}')
+        (old / "dist" / "cli.js").write_text("old")
+        _, calls, out = self.go(which=str(old / "dist" / "cli.js"))
+        self.assertEqual(calls, ["npm install", "npm link"])
+        self.assertIn(f"session-ui now runs from {old.resolve()}; this install moves it to", out)
+        self.assertIn("comes first on your PATH", out)  # the faked PATH still finds the old one after the link
+        self.assertEqual(self.go("--no-dashboard", which=str(old / "dist" / "cli.js"))[1], [])
+        # Another program with the same name is not ours to replace.
+        (old / "package.json").write_text('{"name": "other"}')
+        self.assertEqual(self.go(which=str(old / "dist" / "cli.js"))[1], [])
+
     def test_no_dashboard_flag_wins_even_when_linked(self):
         pkg = make_pkg(self.root)
         _, calls, _ = self.go("--no-dashboard", which=str(pkg / "dist" / "cli.js"))
