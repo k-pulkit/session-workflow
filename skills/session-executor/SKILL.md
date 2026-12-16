@@ -14,30 +14,17 @@ A request unrelated to the step in focus gets the OFF-FLOW banner; if it would e
 - `build`: read `Implementation.md`. No approved design for this step → hand to session-design and stop. Resume from `Status:`.
 - `quick` / `spike`: the Plan.md line is the spec; have session-plan mark it `[~]`.
 
-## Modes batch and loop
+## BUILD and REVIEW
 
-`update_plan` brings the instructions for each stage the first time you reach it (topics `build`, `review`, `close`; `help` shows one again). Follow those. In short: `batch` goes task by task with a commit each, `loop` builds the step in one commit; then one review of the whole step with a short report and how to try it, then close. `batch` waits for "approved"; `loop` does not. The sections BUILD and REVIEW below are for mode `pair`.
+`update_plan` brings the instructions for each stage the first time you reach it. Call it with the `step` and `stage` before you act, and follow what it brings, not your memory. Nothing came, or a long chat was summarised: ask with `help: "<topic>"`.
 
-## BUILD (pair)
-
-Build what `### Code` and `### Tests` say, nothing more. The design is the approval; ask no new one.
-
-- `(pair)` items: read `pair.md` in this folder.
-- The design turns out wrong or incomplete: stop, say what and where, report `redesign` (BUILD back to SPEC), hand to session-design. Do not design around it.
-- A test fails (not a test that only waits on an open `pair` stub): `fail` → session-debug.
-- Tests pass: reread the whole diff as a reviewer (edge cases, missed callers, tests that assert the wrong thing), write what you found under `### BUILD notes`, then `done`.
-
-- A step with tasks: in order. An `(agent)` task: build it and tick it. A `(pair)` task: the user says its moves; tick it when the user closes it.
+| Mode | BUILD | REVIEW | In short |
+|---|---|---|---|
+| `pair` | topic `pair-build` | topic `pair-review` | you build the `(agent)` items, the user says each move of a `(pair)` item, a review per file, "commit" |
+| `batch` | topic `build` | topic `review` | task by task with a commit each, then one review of the whole step, "approved" |
+| `loop` | topic `build` | topic `review` | the step in one commit, then its report; no wait |
 
 `quick` and `spike` steps, in every mode: topic `quick`.
-
-## REVIEW (pair)
-
-Cut the finished step into batches by idea; each is one thing the user can explain in a sentence (one file by default). Leave cards once per step (`note`, as `session-notes` says, with `brief`, `order`, `check`), then `batch_ready`. Say the bug check result in one line, then 3 lines: what changed, the file:line that decides the behavior, what to look at. Check the answer to your `check` question against the code before you send it. Notes go on lines you typed, never on a `pair` item's lines (`--json @file` for long notes in the shell). Wait for "commit". Commit messages are plain.
-
-With `**Guides:** cognitune`: topic `guides`.
-
-A change the user asks for at REVIEW: if you think it is small, ask "small change: code it now, or write it into Implementation.md first?"; otherwise (or on "first") hand it to session-design, which writes it into `Implementation.md` (with its guide when guides are on), then build it after the go.
 
 ## CLOSE
 

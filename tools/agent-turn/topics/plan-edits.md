@@ -21,7 +21,7 @@ session-executor (or the user) asks after a step closes; the SPEC/REVIEW stops w
 3. Otherwise move the whole phase (heading, intro, all steps, numbers unchanged) to the end of `PlanDone.md` (heredoc, no Read) and remove it from `Plan.md`. On the first move, create `PlanDone.md` (`# PlanDone — <session-name>`, one line saying it's the append-only archive) and add its index line right after `Plan.md`.
 4. Confirm: phase moved, open phases/steps left.
 
-A step closed without being done (dropped, deferred) is set to `- [-]` with an outcome saying why, on the user's word ("drop step 3"); then step 3 above applies. Never delete a step without a trace.
+A step closed without being done (dropped, deferred) is set to `- [-]` with an outcome saying why, on the user's word ("drop step 3"); then step 3 above applies. Never delete a step without a trace, and never set a `[x]` or `[-]` back without asking.
 
 ## Retyping a step
 

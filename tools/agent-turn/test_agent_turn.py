@@ -134,6 +134,11 @@ class Command(Base):
         self.run_cmd("plan", "a", "--step", "P2/S2", "--stage", "BUILD", "--event", "done")
         self.assertEqual(self.state()["stage"], "REVIEW")
 
+    def test_mode_pair_gets_its_own_instructions_at_every_stage(self):
+        (self.session / "Plan.md").write_text(PLAN_MD.replace("batch", "pair"))
+        for stage, head in (("SPEC", "# SPEC (mode pair)"), ("BUILD", "# BUILD (mode pair)"), ("REVIEW", "# REVIEW (mode pair)"), ("CLOSE", "# CLOSE")):
+            self.assertIn(head, self.run_cmd("plan", "a", "--step", "P2/S2", "--stage", stage)[1], stage)
+
     def test_spec_waits_on_go_once_the_design_is_written(self):
         self.run_cmd("plan", "a", "--step", "P2/S2", "--stage", "SPEC")
         self.assertEqual(self.state()["rules"]["required_now"], ["decision_page", "code_plan"])
@@ -170,6 +175,8 @@ class Command(Base):
             self.assertNotIn("TOPIC", self.run_cmd(*spec)[1])
             self.assertIn("TOPIC spec", self.run_cmd(*spec, env={"CLAUDE_CODE_SESSION_ID": "chat-2"})[1])
             self.assertIn("TOPIC plan", self.run_cmd("plan", "--stage", "PLAN")[1])
+            self.assertIn("TOPIC spec", self.run_cmd(*spec, "--again")[1])  # the chat was summarised
+            self.assertNotIn("TOPIC", self.run_cmd(*spec)[1])
             before = self.state()["turns"]["chat-1"]
             out = self.run_cmd("plan", "--topic", "journal")[1]
             self.assertIn("TOPIC journal", out)
@@ -947,7 +954,7 @@ class TopicFiles(unittest.TestCase):
         table = (repo / "AGENTS.md").read_text(encoding="utf-8").split("| Topic | For |")[1].split("\n\n")[0]
         self.assertEqual({n for row in table.splitlines()[2:] for n in re.findall(r"`([a-z-]+)`", row.split("|")[1])}, names)
         self.assertLessEqual(len((repo / "AGENTS.md").read_text(encoding="utf-8").split()), 950)  # the point of the topics
-        for stage in ("plan", "decisions", "spec", "build", "review", "close", "quick"):
+        for stage in ("plan", "decisions", "spec", "build", "review", "close", "quick", "pair-spec", "pair-build", "pair-review"):
             self.assertIn(stage, names)
             self.assertLessEqual(len(agent_turn.topic_text(stage).split()), 650, stage)
 

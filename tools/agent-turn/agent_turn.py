@@ -394,14 +394,15 @@ def topic_text(name):
 
 
 def stage_topic(kind, stage, mode):
-    """The topic for a stage: mode pair has its own skills text, so it gets only plan and close."""
+    """The topic for a stage; mode pair has its own for SPEC, BUILD and REVIEW."""
     if stage == PLAN_STAGE:
         return "plan"
     if stage == "CLOSE":
         return "close"
     if kind != "build":
         return "quick" if stage == "BUILD" else None
-    return None if mode == "pair" else STAGE_TOPICS.get(stage)
+    name = STAGE_TOPICS.get(stage)
+    return f"pair-{name}" if name and mode == "pair" else name
 
 
 def step_repo(session_dir, step, cwd):
@@ -686,6 +687,8 @@ def extras(args, state, session_dir):
     """What follows the one-line answer: the stage's instructions and the cognitune nudge, each once per chat."""
     out = []
     rules = state.get("rules") or {}
+    if getattr(args, "again", False):  # the chat was summarised: what it was given is gone
+        state["told"] = [k for k in state.get("told") or [] if not str(k).startswith("topic:")]
     if args.topic:  # asked for by name: given even when the rules refuse the rest
         out.append(topic_text(args.topic))
         told(state, f"topic:{args.topic.strip().lower()}")
@@ -1320,6 +1323,7 @@ def build_parser():
     p.add_argument("--last-in-phase", action="store_true", help="rules: the phase's last step")
     p.add_argument("--more-batches", action="store_true", help="rules, with --event commit: another batch still to review")
     p.add_argument("--topic", help="print the instructions for a topic (an unknown name lists them)")
+    p.add_argument("--again", action="store_true", help="the chat was summarised: give the stage's instructions again")
     p.add_argument("--guide", help="rules, with --event batch_ready: the batch's cognitune guide link, or \"skip\"")
 
     w = sub.add_parser("wrap", parents=[common], help="the end of a turn that waits on the user")

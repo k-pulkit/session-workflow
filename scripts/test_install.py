@@ -112,19 +112,31 @@ class Install(unittest.TestCase):
         self.assertEqual(run(self.repo, self.target), 0)
         self.assertEqual((self.target / "skills/session-plan/SKILL.md").read_text(), "plan v2\n")
 
-    def test_live_edit_since_install_is_a_conflict(self):
+    def test_live_edit_since_install_is_replaced_and_backed_up(self):
         run(self.repo, self.target)
         (self.target / "skills/session-plan/SKILL.md").write_text("edited live\n")
         (self.repo / "skills/session-plan/SKILL.md").write_text("plan v2\n")
-        self.assertEqual(run(self.repo, self.target), 2)
+        self.assertEqual(run(self.repo, self.target, "--dry-run"), 0)
         self.assertEqual((self.target / "skills/session-plan/SKILL.md").read_text(), "edited live\n")
-        self.assertEqual(run(self.repo, self.target, "--force"), 0)
+        self.assertEqual(run(self.repo, self.target), 0)
         self.assertEqual((self.target / "skills/session-plan/SKILL.md").read_text(), "plan v2\n")
+        self.assertIn("edited live\n", self.zipped("skills/session-plan/SKILL.md"))
 
-    def test_differing_file_with_no_manifest_is_a_conflict(self):
+    def test_differing_file_with_no_manifest_is_replaced_and_backed_up(self):
         (self.target / "skills/session-plan").mkdir(parents=True)
         (self.target / "skills/session-plan/SKILL.md").write_text("older live\n")
-        self.assertEqual(run(self.repo, self.target), 2)
+        self.assertEqual(run(self.repo, self.target), 0)
+        self.assertEqual((self.target / "skills/session-plan/SKILL.md").read_text(), "plan v1\n")
+        self.assertIn("older live\n", self.zipped("skills/session-plan/SKILL.md"))
+
+    def zipped(self, rel):
+        """The versions of `rel` in the backup zips."""
+        out = []
+        for path in (self.target / "backups").glob("*.zip"):
+            with zipfile.ZipFile(path) as z:
+                if rel in z.namelist():
+                    out.append(z.read(rel).decode())
+        return out
 
     def test_agent_turn_is_installed_and_the_old_plugin_and_tool_copies_are_left_alone(self):
         old_plugin = self.target / "skills/session-turn/hooks/register.tsx"
@@ -158,7 +170,7 @@ class Install(unittest.TestCase):
         with zipfile.ZipFile(max((self.target / "backups").glob("*.zip"), key=lambda p: p.stat().st_mtime_ns)) as z:
             self.assertIn(install.MANIFEST_NAME, z.namelist())
 
-    def test_live_edit_to_rules_block_is_a_conflict_but_personal_edits_are_not(self):
+    def test_an_edited_rules_block_is_replaced_and_personal_edits_stay(self):
         run(self.repo, self.target)
         claude = self.target / "CLAUDE.md"
         claude.write_text(claude.read_text().replace("mine", "mine, edited"))
@@ -167,8 +179,11 @@ class Install(unittest.TestCase):
         self.assertIn("mine, edited", claude.read_text())
         claude.write_text(claude.read_text().replace("rule v2", "rule edited live"))
         (self.repo / install.RULES_SOURCE).write_text(RULES.replace("rule text", "rule v3"))
-        self.assertEqual(run(self.repo, self.target), 2)
-        self.assertIn("rule edited live", claude.read_text())
+        self.assertEqual(run(self.repo, self.target), 0)
+        self.assertIn("rule v3", claude.read_text())
+        self.assertNotIn("rule edited live", claude.read_text())
+        self.assertIn("mine, edited", claude.read_text())
+        self.assertTrue(any("rule edited live" in t for t in self.zipped("CLAUDE.md")))
 
     def test_manifest_from_before_the_rename_still_guards_the_rules_block(self):
         run(self.repo, self.target)
@@ -381,12 +396,13 @@ class Targets(unittest.TestCase):
         self.assertEqual(sorted(p.name for p in tools.iterdir()), sorted([*install.CORE_SCRIPTS, install.MANIFEST_NAME]))
         self.assertIn("skipped", out)  # no ~/.codex, no ~/.copilot
         self.assertFalse((self.home / ".codex").exists())
-        # A live edit is a conflict that stops every target; --force overwrites and backs up beside the folder.
+        # A live edit is replaced in every target and backed up beside the folder; the old --force still runs.
         (folder / "session-plan/SKILL.md").write_text("edited\n")
         (self.repo / "skills/session-plan/SKILL.md").write_text("plan v2\n")
         code, out = self.run_install("--target", f"agents,{folder}")
-        self.assertEqual(code, 2)
-        self.assertEqual((self.home / ".agents/skills/session-plan/SKILL.md").read_text(), "plan v1\n")
+        self.assertEqual(code, 0)
+        self.assertIn("replace  session-plan/SKILL.md", out)
+        self.assertEqual((self.home / ".agents/skills/session-plan/SKILL.md").read_text(), "plan v2\n")
         self.assertEqual(self.run_install("--target", f"agents,{folder}", "--force")[0], 0)
         self.assertEqual((folder / "session-plan/SKILL.md").read_text(), "plan v2\n")
         self.assertTrue(list((folder.parent / "backups").glob("session-workflow-install-*.zip")))

@@ -106,6 +106,8 @@ let canPush: boolean | undefined
 let heldPush = false
 // The first edit of a conversation that never called update_plan is held once.
 let heldFirstEdit = false
+// Set when the context was rebuilt (start, /clear, a compaction): the next update_plan gives the stage's instructions again.
+let sayAgain = false
 const resetSkills = () => { skillsLoaded = new Set(); skillWarned = new Set() }
 
 function keepLast(b: Record<string, string[]>, n: number): Record<string, string[]> {
@@ -319,9 +321,10 @@ async function runTurnTool($: Engine, tool: string, a: Record<string, unknown>, 
   if (!turnScript) return { deny: 'agent-turn: tools/agent-turn/agent_turn.py is not installed (run scripts/install.py); go on with the work.' }
   const name = typeof a.session === 'string' && a.session ? a.session : session
   const conversation = await $.session.id().catch(() => undefined)
-  const argv = ['python3', turnScript, tool === WRAP_TOOL ? 'wrap' : 'plan', ...(name ? ['--session', name] : []), ...(conversation ? ['--conversation', conversation] : []), ...(raw ?? turnArgs(tool, a))]
+  const argv = ['python3', turnScript, tool === WRAP_TOOL ? 'wrap' : 'plan', ...(name ? ['--session', name] : []), ...(conversation ? ['--conversation', conversation] : []), ...(sayAgain && !raw && tool !== WRAP_TOOL ? ['--again'] : []), ...(raw ?? turnArgs(tool, a))]
   const r = await $.process.run(argv, { cwd, timeoutMs: 10000 }).catch((err: unknown) => ({ exitCode: 1, stdout: '', stderr: String(err) }))
   if (r.exitCode !== 0) return { deny: (r.stderr || r.stdout).trim() || `agent-turn: exit ${r.exitCode}` }
+  if (!raw && tool !== WRAP_TOOL) sayAgain = false
   // The first line is `agent-turn <absolute session path>`; resolveRoot keeps sessionsRoot current.
   await resolveRoot($)
   if (tool === WRAP_TOOL) turn.hasWrap = true
@@ -863,6 +866,7 @@ export const register: Register = on => {
     const r = await next(e)
     // A new conversation, /clear or a compaction: the skills' text is gone from the context.
     resetSkills()
+    sayAgain = true
     if (isOff || !cwd) return r
     await refresh($)
     const t = new Date(await $.clock.now())

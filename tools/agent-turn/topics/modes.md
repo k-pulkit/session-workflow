@@ -12,7 +12,7 @@ One step at a time: finish a full loop before suggesting the next step. Batch ap
 
 In every mode: tests, the step design, the journal and the phase review by a separate reviewer.
 
-**`pair`**: a move is the size of a branch or a small function, about 30 lines. Mechanics: session-executor's `pair.md`.
+**`pair`**: a move is the size of a branch or a small function, about 30 lines. Mechanics: topics `pair-spec`, `pair-build`, `pair-review`.
 
 **`batch` and `loop`** cover local commits on the step's branch and the steps in the approved plan, and nothing more. A push, a pull request, a deploy, a cloud action, a branch switch, a re-plan or a new step stops the run to ask. So do: another step already `[~]`, a `spike`, a wrong feature design, a bug that a reasonable try did not fix. The agent never answers as the user: its own picks are marked `(agent, mode <mode>)` or listed under "I decided these".
 

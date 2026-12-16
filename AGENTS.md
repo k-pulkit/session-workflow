@@ -15,6 +15,7 @@ This file (AGENTS.md in its repo; installed as the `session-core` skill) holds o
 | Topic | For |
 |---|---|
 | `plan` `decisions` `spec` `build` `review` `close` `quick` | the stages, in order |
+| `pair-spec` `pair-build` `pair-review` | the same stages in mode `pair` |
 | `create` `resolve` `files` `journal` `plan-edits` | the session folder: making it, finding it, who writes what, formats |
 | `modes` `guides` `banner` `report` `drafts` | modes in full, cognitune guides, banner and markers, the tool's events, drafts and diagrams |
 | `requirements` `slim` `tidy` `align` | acceptance criteria, and cleaning up an old session |

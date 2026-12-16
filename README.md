@@ -56,8 +56,8 @@ session-workflow install --targets all --dashboard
 
 A dashboard you already have is updated too, also one from an older clone. Stop `session-ui` and start it again to see it.
 
-With pip, the first line is `pip install --force-reinstall` and the address. If you edited an installed file and want the
-original back, add `--force` to the second line; your version is zipped first.
+With pip, the first line is `pip install --force-reinstall` and the address. Installed skill files are always replaced;
+one you edited is zipped first (`~/.claude/backups/`, `~/.agents/backups/`).
 
 <details>
 <summary>Other ways to install</summary>

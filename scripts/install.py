@@ -50,14 +50,14 @@ Safety rules:
   * Nothing is ever deleted, except the old session-core/scripts/ copies above,
     after their backup. Files that exist only in ~/.claude are reported.
   * Every file about to be overwritten goes into a zip backup first.
-  * A live file edited since the last install (its hash matches neither the
-    repo copy nor the manifest) is a conflict; the run stops unless --force.
+  * Our files are always replaced, also one edited since the last install (its
+    hash matches neither the repo copy nor the manifest): that is named in the
+    output, and the edited version is in the backup zip.
   * --dry-run prints what would change and writes nothing.
 
 Usage:
   python3 scripts/install.py --dry-run
   python3 scripts/install.py
-  python3 scripts/install.py --force      # overwrite conflicting live edits
   python3 scripts/install.py --targets all
   python3 scripts/install.py --targets claude,codex
   python3 scripts/install.py --targets ~/some/skills
@@ -699,10 +699,10 @@ def parse_targets(value: str, home: Path, claude_root: Path) -> tuple:
 
 def report(root: Path, writes: dict, conflicts: list, unchanged: list, live_only: list, dry_run: bool,
            removals=()) -> None:
-    print(f"{root}: {len(writes)} to write, {len(unchanged)} unchanged, {len(conflicts)} conflicts, "
+    print(f"{root}: {len(writes)} to write, {len(unchanged)} unchanged, {len(conflicts)} edited here, "
           f"{len(live_only)} live-only (left alone)" + (f", {len(removals)} old copies to remove" if removals else ""))
     for rel in sorted(writes):
-        tag = "CONFLICT" if rel in conflicts else ("new" if not (root / rel).exists() else "update")
+        tag = "replace" if rel in conflicts else ("new" if not (root / rel).exists() else "update")
         print(f"  {tag:8} {rel}")
         if dry_run and tag != "new":
             show_diff(root, rel, writes[rel])
@@ -926,7 +926,7 @@ def dashboard(repo: Path, flag, dry_run: bool) -> int:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--dry-run", action="store_true", help="show what would change; write nothing")
-    ap.add_argument("--force", action="store_true", help="overwrite live files edited since the last install")
+    ap.add_argument("--force", action="store_true", help=argparse.SUPPRESS)  # the default now; kept so old commands still run
     ap.add_argument("--targets", "--target", default="claude", metavar="LIST",
                     help="comma list of claude, codex, cursor, copilot, all, or a skills folder (default claude)")
     dash = ap.add_mutually_exclusive_group()
@@ -998,10 +998,9 @@ def main(argv=None) -> int:
                 print("  hooks Codex: trust the new hooks once in Codex with /hooks, or they do not run.")
         configs += hooks
 
-    if conflicted and not args.force:
-        print("\nStopped: the files marked CONFLICT were edited since the last install; nothing was written.\n"
-              "Copy those edits into the repo first, or rerun with --force to overwrite them.")
-        return 2
+    if conflicted:
+        print("\nThe files marked \"replace\" were changed here since the last install, or came from somewhere else. "
+              + ("They would be replaced" if args.dry_run else "They are replaced") + "; your versions go into the backup zip.")
     if args.dry_run:
         return dashboard(args.repo, args.dashboard, True)
 

@@ -55,7 +55,7 @@ def main() -> None:
               help="Where to install: claude, codex, cursor, copilot, a comma list of them, or all. A skills folder works too.")
 @click.option("--dry-run", is_flag=True, help="Show what would change; install nothing.")
 @click.option("--dashboard/--no-dashboard", default=None, help="Install the session-ui dashboard, or leave it alone. Asks when neither is given.")
-@click.option("--force", is_flag=True, help="Overwrite installed files you edited (they are backed up first).")
+@click.option("--force", is_flag=True, hidden=True)  # the default now; kept so old commands still run
 @click.pass_context
 def install(ctx, targets, dry_run, dashboard, force) -> None:
     """Install, update or reinstall the skills, agent-turn and the dashboard.

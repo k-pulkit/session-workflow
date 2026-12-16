@@ -91,9 +91,9 @@ skill's `scripts/` by a relative path.
 
 **Safety.** The installer never deletes anything, with one exception: script copies an older install
 put in a skill's `session-core/scripts/` (listed in its manifest) are zipped into `backups/`, then removed. It zips every file it is about to overwrite into a
-`backups/` folder first (`~/.claude/backups/`, `~/.agents/backups/`). It stops if a live file was
-edited since the last install; copy the edit into the repo, or rerun with `--force`. Edit in the
-repo, then rerun the installer.
+`backups/` folder first (`~/.claude/backups/`, `~/.agents/backups/`). Its own files are always replaced, also
+one you edited: the output marks it `replace`, and your version is in that zip. In `CLAUDE.md` and `settings.json`
+only its own part changes. To keep a change, make it in the repo and rerun the installer.
 
 **Cursor double load.** Cursor reads both `~/.claude/skills` and `~/.agents/skills`. With both targets
 installed it lists each session skill twice; the installer warns about this.

@@ -696,6 +696,17 @@ test('context on start: a sessionState block after the core blocks; none when of
   expect(r.blocks.map(b => b.name)).toEqual(['currentDate'])
 })
 
+test('after the context is rebuilt (a compaction) the next update_plan asks for the instructions again, once', async ($, on) => {
+  const w = world(on, files(PLAN(), DESIGN('BUILD, hole not yet filled')))
+  await $.session.start({ cwd: ROOT, surface: 'terminal', isInteractive: true })
+  const call = async () => { await $.tool.call({ tool: PLAN_TOOL, items: ['a'], step: 'P1/S2', stage: 'BUILD' } as never); return w.turnArgvs.at(-1)!.includes('--again') }
+  await call()
+  expect(await call()).toBe(false)
+  await $.prompt.context({ blocks: [DATE] })
+  expect(await call()).toBe(true)
+  expect(await call()).toBe(false)
+})
+
 test('context on start: two sessions and no pick add nothing', async ($, on) => {
   world(on, { ...files(PLAN(), DESIGN('BUILD, hole not yet filled')), ...OLD })
   await $.session.start({ cwd: ROOT, surface: 'terminal', isInteractive: true })

@@ -33,7 +33,7 @@ Goal: a `Plan.md` the user shaped, small enough to read in a minute.
 - **Phase**: something the user could try or ship. **Step**: one reviewable piece; the user reviews it once, as a whole. **Task**: one behavior with its own tests (and, in `batch`, its own commit), one line of at most 25 words, numbered `<step>.<n>`.
 - Each task must be safe alone: a refusal goes in the task it protects, not in a later one. Every open `[build]` step has tasks; one that is only one or two small changes says `no tasks: <why>` on its line instead. Cut by meaning, not by lines.
 - Mode `pair`: each open task says who writes it, `- [ ] 1.1 (pair) a bucket refills with time`. `(pair)`: the step's core logic, the user says each move. `(agent)`: wiring, config, plumbing. Say why a step has no `(pair)`; the user can switch any ("1.2 pair").
-- Step line: about 60 words at most: what, the type with its reason, `covers:` ids, a `design:` link. How it works goes in `design/`, dated choices in a `decision` journal line.
+- Step line: about 60 words at most: what, the type with its reason, `covers:` ids, a `design:` link; several repos: `Step 1 (<repo>) [build]`. How it works goes in `design/`, dated choices in a `decision` journal line.
 - Types: no behavior change at any size → `quick`; config or docs, about 30 minutes → `quick`; the right steps are not known → one `spike` with a question and a time box, and plan only to its end; otherwise `build`.
 - Header: goal, repos, mode, guides, nothing else. Rules and open questions go to `Session.md`.
 - On a refinement, change only the steps that change. Add tasks to open steps only, never to a closed one. Past about 5 open phases, offer once to start a new session for the next part.
