@@ -59,7 +59,7 @@ function CardsView({ session }: { session: string }) {
   const third = roomy && mates.length > 1; // a lone card has nothing to glance at: the reader takes the room
   const glance = mates.length > 1 && <Glance rows={mates} cur={cur} go={go} column={third} />;
   return (
-    <div className={clsx("mx-auto flex w-full max-w-[100rem] flex-col px-4 pt-4 lg:px-8", wide ? "h-full" : "pb-16")} data-cards-page>
+    <div className={clsx("mx-auto flex w-full max-w-[var(--page-width)] flex-col px-4 pt-4 lg:px-8", wide ? "h-full" : "pb-16")} data-cards-page>
       <h1 className="sr-only">Cards</h1>
       <div className="mb-3 flex shrink-0 flex-wrap items-center gap-x-6 gap-y-2"><FilterChips f={f} /><span className="flex-1" /><ScopePick f={f} step={step} /></div>
       {wide

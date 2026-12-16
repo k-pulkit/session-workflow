@@ -27,7 +27,7 @@ export function SessionsPage() {
   const open = list.reduce((n, s) => n + (s.plan.total - s.plan.done), 0);
   return (
     <div className="h-full overflow-auto">
-      <div className="page max-w-[60rem]">
+      <div className="page">
         <div className="flex items-center gap-3 pt-4">
           <Logo className="h-11 w-11" />
           <div>
@@ -47,7 +47,7 @@ export function SessionsPage() {
         </div>
 
         {q.error && <div className="mt-4"><ErrorNote error={String((q.error as Error).message)} /></div>}
-        <div className="mt-4 grid gap-3 md:grid-cols-2">
+        <div className="mt-4 grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
           {q.isLoading && [1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-[132px]" />)}
           {list.map((s) => {
             const c = counts.get(s.name);

@@ -42,7 +42,7 @@ function RecentFiles({ session }: { session: string }) {
   const all = [...f.core.map((path) => ({ path, mtime: f.core_mtime[path] ?? 0 })), ...f.learnings, ...f.drafts, ...f.lenses, ...(topics ?? [])]
     .sort((a, b) => b.mtime - a.mtime).slice(0, 12);
   return (
-    <div className="page !max-w-[54rem]">
+    <div className="page">
       <h1 className="page-title"><span className="page-icon"><FileText /></span>Files</h1>
       <p className="page-sub">The session's files, last changed first. Drafts have answer boxes for their open questions.</p>
       {all.length ? (
@@ -118,7 +118,7 @@ export function FilePage({ tools: Tools, above: Above, below: Below }: {
   if (!q.data) return <PageSkeleton rows={5} />;
   const x: FileExtrasProps = { session, p, file: q.data, reload };
   return (
-    <div className="mx-auto max-w-[56rem] px-6 pb-16 lg:px-10">
+    <div className="mx-auto max-w-[var(--page-width)] px-6 pb-16 lg:px-10">
       <div className="sticky top-0 z-10 -mx-6 mb-5 flex flex-wrap items-center gap-2 border-b border-line bg-bg/95 px-6 py-2.5 backdrop-blur lg:-mx-10 lg:px-10">
         <span className="min-w-0 flex-1 truncate font-mono text-body text-muted">{p}</span>
         {!raw && <CardBar view={view} />}

@@ -33,6 +33,11 @@ INCLUDE = (
     "packages/session-ui/package.json", "packages/session-ui/package-lock.json",
     "packages/session-ui/help.md", "packages/session-ui/demo.mjs",  # demo.mjs: session-ui --demo
 )
+# What the wheel needs, for the lock. click 8.1.8 is the last one for Python 3.9; on Windows it needs colorama.
+NEEDS = (
+    "click==8.1.8 --hash=sha256:63c132bbbed01578a06712a2d1f497bb62d9c1c0d329b7903a866228027263b2",
+    'colorama==0.4.6 ; platform_system == "Windows" --hash=sha256:4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6',
+)
 DIST = "packages/session-ui/dist"  # built, not tracked
 SKIP_PARTS = {"__pycache__", "node_modules", ".pytest_cache"}
 
@@ -103,7 +108,7 @@ def build(repo: Path, version: str, out: Path, user: str = "") -> Path:
 def wheel(repo: Path, version: str, out: Path) -> Path:
     """A pip-installable wheel with the same files (without pictures) and the `session-workflow` command.
 
-    Written by hand: no Python package to compile and nothing to depend on, so no build tool is needed.
+    Written by hand: there is no Python package to compile, so no build tool is needed. It needs click, for its command.
     """
     number = version.removeprefix("v")
     info = f"session_workflow-{number}.dist-info"
@@ -114,7 +119,7 @@ def wheel(repo: Path, version: str, out: Path) -> Path:
             entries[f"session_workflow/bundle/{rel}"] = (repo / rel).read_bytes()
     entries[f"{info}/METADATA"] = (f"Metadata-Version: 2.1\nName: session-workflow\nVersion: {number}\n"
                                    "Summary: Agent skills that plan, build and review features with you\n"
-                                   "License: MIT\nRequires-Python: >=3.9\n").encode()
+                                   "License: MIT\nRequires-Python: >=3.9\nRequires-Dist: click>=8.1\n").encode()
     entries[f"{info}/WHEEL"] = b"Wheel-Version: 1.0\nGenerator: scripts/release.py\nRoot-Is-Purelib: true\nTag: py3-none-any\n"
     entries[f"{info}/entry_points.txt"] = b"[console_scripts]\nsession-workflow = session_workflow.__main__:main\n"
     record = ""
@@ -130,10 +135,10 @@ def wheel(repo: Path, version: str, out: Path) -> Path:
 
 
 def lock(whl: Path, url: str) -> Path:
-    """requirements.lock: the published wheel, pinned by hash. The wheel itself needs no other package."""
+    """requirements.lock: the published wheel and what it needs, pinned by hash."""
     dest = whl.parent / "requirements.lock"
     dest.write_text("# pip install --require-hashes -r requirements.lock\n"
-                    "# session-workflow uses only Python's standard library, so the wheel is the whole list.\n"
+                    + "".join(f"{need}\n" for need in NEEDS) +
                     f"session-workflow @ {url}/{whl.name} --hash=sha256:{hashlib.sha256(whl.read_bytes()).hexdigest()}\n", encoding="utf-8")
     return dest
 

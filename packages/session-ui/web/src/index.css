@@ -30,10 +30,10 @@ body {
   .page-icon > svg { @apply h-[18px] w-[18px]; }
   .page-sub { @apply mt-1 pl-12 text-body text-muted; }
   /* Page content column: one width and padding for every page. */
-  .page { @apply mx-auto w-full max-w-[64rem] px-6 pb-16 pt-6 lg:px-10; }
+  .page { @apply mx-auto w-full max-w-[var(--page-width)] px-6 pb-16 pt-6 lg:px-10; }
   /* Now: one column, the plan beside the step's documents; the plan goes last when the window is narrow. */
-  .page-wide { @apply mx-auto w-full max-w-[74rem] px-4 pb-16 pt-6 lg:px-8; }
-  .now-grid { @apply mt-5 grid items-start gap-5 lg:grid-cols-[17rem_minmax(0,1fr)]; }
+  .page-wide { @apply mx-auto w-full max-w-[var(--page-width)] px-4 pb-16 pt-6 lg:px-8; }
+  .now-grid { @apply mt-5 grid items-start gap-5 lg:grid-cols-[clamp(17rem,22%,23rem)_minmax(0,1fr)]; }
   .now-plan { @apply order-last px-2 pb-3 pt-0.5 lg:sticky lg:top-5 lg:order-none lg:overflow-y-auto; }
   @media (min-width: 1024px) { .now-plan { max-height: calc(100vh - 9.5rem); } }
   .req-chip { @apply inline-flex h-[20px] shrink-0 items-center rounded-[5px] bg-raised px-1.5 text-label font-semibold tabular-nums text-accent hover:underline; }
@@ -51,6 +51,8 @@ body {
 /* ---- markdown ---- */
 .prose-g { @apply text-ink; font-size: var(--read-size); line-height: 1.7; letter-spacing: -0.006em; font-feature-settings: "cv11", "ss03"; }
 .prose-g p, .prose-g li { color: rgb(var(--ink) / 0.9); }
+/* Lines stay readable on a wide sheet; tables, code, diagrams and the plan's rows take all of it. */
+.prose-g > p, .prose-g > blockquote, .prose-g > :is(ul, ol):not(:has([data-step-row])) { max-width: 120ch; }
 .prose-g :not(pre) > code {
   font-family: theme(fontFamily.mono);
   font-size: 0.875em;

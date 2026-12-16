@@ -74,7 +74,7 @@ function WorkflowCard() {
   if (!v) return null;
   return (
     <>
-      <h2 className="mt-10 text-section font-semibold">Workflow</h2>
+      <h2 className="text-section font-semibold">Workflow</h2>
       <p className="mt-1 text-body text-muted">
         Saved in <code className="font-mono">{v.path}</code>{v.exists ? "" : " (not written yet: all defaults)"}. Read by session-ui, agent-turn and the Python tools. Clear a box to go back to the default.
       </p>
@@ -156,7 +156,7 @@ function StorageCard() {
     <>
       <h2 className="mt-10 text-section font-semibold">Storage</h2>
       <p className="mt-1 text-body text-muted">
-        Runtime state in <code className="font-mono">{v.root}</code>: {kb(v.total)}. Clearing moves files to the archive; Clean up now removes only archive entries older than the archive days above.
+        Runtime state in <code className="font-mono">{v.root}</code>: {kb(v.total)}. Clearing moves files to the archive; Clean up now removes only archive entries older than the Archive days setting.
       </p>
       <div className="mt-4 card px-5 py-3" data-settings-storage>
         <div className="flex items-center gap-2">
@@ -183,10 +183,12 @@ export function SettingsPage() {
   const { size, setSize } = useReadingSize();
   return (
     <div className="h-full overflow-auto">
-      <div className="mx-auto max-w-3xl px-8 py-10">
+      <div className="page pt-10">
         <h1 className="page-title"><span className="page-icon"><SlidersHorizontal /></span>Settings</h1>
         <p className="page-sub">The same in every browser. Session files are never changed here.</p>
-        <div className="mt-6 divide-y divide-line card px-5">
+        <div className="mt-6 grid items-start gap-x-8 xl:grid-cols-2">
+        <div className="min-w-0">
+        <div className="divide-y divide-line card px-5">
           <Field label="Theme" hint="System follows your OS setting.">
             <Segmented<ThemePref>
               value={pref}
@@ -208,12 +210,14 @@ export function SettingsPage() {
             <span className="text-body text-muted">Ctrl+= and Ctrl+- (Ctrl+0 resets), or the buttons in the status bar.</span>
           </Field>
         </div>
-        <WorkflowCard />
         <StorageCard />
         <h2 className="mt-10 text-section font-semibold">Checks</h2>
         <p className="mt-1 text-body text-muted">
           Every session's files checked against the workflow rules, with a ready prompt for each fix: <Link className="text-accent hover:underline" to="/alignment">open the checks</Link>. A session with issues also shows a count on its Now tab.
         </p>
+        </div>
+        <div className="min-w-0 max-xl:mt-10"><WorkflowCard /></div>
+        </div>
       </div>
     </div>
   );

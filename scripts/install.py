@@ -1,23 +1,26 @@
 #!/usr/bin/env python3
 """Install the session workflow from this repo into ~/.claude, ~/.agents/skills or a skills folder.
 
-Targets (``--target``, a comma list, default ``claude``):
+Targets (``--targets``, a comma list, default ``claude``; ``--target`` is the same option):
 
   claude    everything below, into ~/.claude (Claude Code)
-  agents    the session-* skills only, into ~/.agents/skills (Codex, Cursor and
-            GitHub Copilot read it), and the agent-turn MCP server registered in
-            ~/.codex/config.toml, ~/.copilot/mcp-config.json and VS Code's user mcp.json
-            (Copilot Chat), and the notes-rule
-            hooks (hook.py) in ~/.codex/hooks.json and
-            ~/.copilot/hooks/agent-turn.json (each only when that agent's folder exists)
-  <folder>  the session-* skills only, into that skills folder
+  codex     the session-* skills into ~/.agents/skills, the agent-turn MCP server in
+            ~/.codex/config.toml and the notes-rule hooks (hook.py) in ~/.codex/hooks.json
+  copilot   the same skills; the server in ~/.copilot/mcp-config.json and VS Code's user
+            mcp.json (Copilot Chat); the hooks in ~/.copilot/hooks/agent-turn.json
+  cursor    the same skills; nothing else (add the server by hand)
+  agents    codex, cursor and copilot
+  all       claude and agents
+  <folder>  the session-* skills only, into that skills folder (written as a path: ./skills)
+
+An agent's own files are written only when its folder exists.
 
 The agent-turn scripts (workflow_next, agent_turn, agent_turn_mcp, hook) are
 installed once per machine: ~/.claude/tools/agent-turn/ when Claude Code is
 installed (the claude target in this run, or an agent_turn.py already there),
 else ~/.agents/tools/agent-turn/. The skills, the MCP servers and the hooks all
 point there. ``<agent-turn>`` in the skill text becomes that folder's absolute
-path in every target; for agents and <folder>, ``<session-core>`` becomes the
+path in every target; outside claude, ``<session-core>`` becomes the
 installed session-core skill's. Copies an older install left in a target's
 session-core/scripts/ (listed in its manifest) are zipped into its backups and
 then removed: the one exception to "nothing is ever deleted".
@@ -55,8 +58,9 @@ Usage:
   python3 scripts/install.py --dry-run
   python3 scripts/install.py
   python3 scripts/install.py --force      # overwrite conflicting live edits
-  python3 scripts/install.py --target claude,agents
-  python3 scripts/install.py --target ~/.cursor/skills
+  python3 scripts/install.py --targets all
+  python3 scripts/install.py --targets claude,codex
+  python3 scripts/install.py --targets ~/some/skills
 """
 
 import argparse
@@ -74,6 +78,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+AGENTS = ("codex", "cursor", "copilot")  # they read ~/.agents/skills
 REPO = Path(__file__).resolve().parent.parent
 MANIFEST_NAME = ".session-workflow-install.json"
 START = "<!-- session-workflow:start -->"
@@ -542,13 +547,15 @@ def vscode_user_dirs(home: Path) -> list:
     return out
 
 
-def mcp_configs(home: Path, script: str) -> list:
-    """[(agent, config path, new text or None, note)] for each agent the server is registered with."""
+def mcp_configs(home: Path, script: str, chosen=AGENTS) -> list:
+    """[(agent, config path, new text or None, note)] for each chosen agent the server is registered with."""
     out = []
     agents = [("Codex", home / ".codex/config.toml", with_codex_server),
               ("Copilot CLI", home / ".copilot/mcp-config.json", with_copilot_server)]
     agents += [(label, folder / "mcp.json", with_vscode_server) for label, folder in vscode_user_dirs(home)]
     for agent, path, merge in agents:
+        if ("codex" if agent == "Codex" else "copilot") not in chosen:  # VS Code's file is Copilot Chat's
+            continue
         if not path.parent.is_dir():
             out.append((agent, path, None, f"skipped: {path.parent} not found ({agent} not installed)"))
             continue
@@ -647,11 +654,13 @@ def with_copilot_hooks(text: str, script: str):
     return text if text.strip() and json.loads(text) == data else new
 
 
-def hook_configs(home: Path, script: str) -> list:
+def hook_configs(home: Path, script: str, chosen=AGENTS) -> list:
     """[(agent, hooks file, new text or None, note)], like mcp_configs, for hook.py's notes rules."""
     out = []
     for agent, rel, merge in (("Codex", ".codex/hooks.json", with_codex_hooks),
                               ("Copilot CLI", ".copilot/hooks/agent-turn.json", with_copilot_hooks)):
+        if ("codex" if agent == "Codex" else "copilot") not in chosen:
+            continue
         path = home / rel
         if not (home / rel.split("/")[0]).is_dir():
             out.append((agent, path, None, f"skipped: {home / rel.split('/')[0]} not found ({agent} not installed)"))
@@ -669,17 +678,23 @@ def hook_configs(home: Path, script: str) -> list:
 
 # --- main --------------------------------------------------------------------
 
-def parse_targets(value: str, home: Path, claude_root: Path) -> list:
-    """[(kind, folder)] from the --target comma list: claude's install root, or a skills folder."""
-    out = []
+def parse_targets(value: str, home: Path, claude_root: Path) -> tuple:
+    """([(kind, folder)], chosen agents) from the --targets list. The agents share one skills folder."""
+    roots, agents = [], []
     for item in [v.strip() for v in value.split(",") if v.strip()]:
-        if item == "claude":
-            out.append(("claude", claude_root))
-        elif item == "agents":
-            out.append(("agents", home / ".agents" / "skills"))
-        else:
-            out.append(("folder", Path(item).expanduser()))
-    return out
+        name = item.lower()
+        if name in ("claude", "all"):
+            roots.append(("claude", claude_root))
+        if name in (*AGENTS, "agents", "all"):
+            agents += [name] if name in AGENTS else AGENTS
+            roots.append(("agents", home / ".agents" / "skills"))
+        elif name != "claude":
+            if not re.search(r"[/\\~]", item) and item not in (".", ".."):  # a typo must not become a folder
+                raise ValueError(f"unknown target {item!r}: use claude, {', '.join(AGENTS)}, all, or a skills folder written as a path (./{item})")
+            roots.append(("folder", Path(item).expanduser()))
+    if not roots:
+        raise ValueError("--targets is empty")
+    return list(dict.fromkeys(roots)), set(agents)
 
 
 def report(root: Path, writes: dict, conflicts: list, unchanged: list, live_only: list, dry_run: bool,
@@ -890,7 +905,8 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--dry-run", action="store_true", help="show what would change; write nothing")
     ap.add_argument("--force", action="store_true", help="overwrite live files edited since the last install")
-    ap.add_argument("--target", default="claude", help="comma list of claude, agents and skills folders (default claude)")
+    ap.add_argument("--targets", "--target", default="claude", metavar="LIST",
+                    help="comma list of claude, codex, cursor, copilot, all, or a skills folder (default claude)")
     dash = ap.add_mutually_exclusive_group()
     dash.add_argument("--dashboard", dest="dashboard", action="store_true", default=None,
                       help="install or update the session-ui dashboard without asking")
@@ -900,9 +916,10 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
     home = Path.home()
     claude_root = args.root or home / ".claude"
-    targets = parse_targets(args.target, home, claude_root)
-    if not targets:
-        ap.error("--target is empty")
+    try:
+        targets, agents = parse_targets(args.targets, home, claude_root)
+    except ValueError as e:
+        ap.error(str(e))
     kinds = dict(targets)
     scripts_dir = tools_home(home, claude_root, kinds)
 
@@ -932,7 +949,7 @@ def main(argv=None) -> int:
                      if not (scripts_dir / n).exists() or (scripts_dir / n).read_bytes() != data]
             if stale:
                 print(f"warning: the agent-turn scripts in {scripts_dir} are older than the repo ({', '.join(stale)}); "
-                      "rerun with --target claude,agents to refresh them.")
+                      "rerun with --targets all to refresh them.")
         else:
             files = tool_files(args.repo, scripts_dir)
             writes, conflicts, unchanged = plan_files(scripts_dir, files)
@@ -947,12 +964,12 @@ def main(argv=None) -> int:
     configs = []
     if "agents" in kinds:
         script = (scripts_dir / "agent_turn_mcp.py").resolve().as_posix()
-        configs = mcp_configs(home, script)
+        configs = mcp_configs(home, script, agents)
         for agent, path, _, note in configs:
             print(f"  mcp {agent}: {path}: {note}")
             if agent == "Copilot CLI" and not note.startswith("skipped"):
                 print(f"  mcp {agent}: {COPILOT_TIP}")
-        hooks = hook_configs(home, (scripts_dir / "hook.py").resolve().as_posix())
+        hooks = hook_configs(home, (scripts_dir / "hook.py").resolve().as_posix(), agents)
         for agent, path, new, note in hooks:
             print(f"  hooks {agent}: {path}: {note}")
             if agent == "Codex" and new is not None:

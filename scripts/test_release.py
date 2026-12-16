@@ -20,7 +20,7 @@ def make_repo(root: Path, dist: bool = True) -> Path:
     repo = root / "repo"
     for rel, text in {
         "AGENTS.md": "rules\n", "README.md": "readme ![a](pics/a.png)\n", "pics/a.png": "png", "pics/b.png": "png", "LICENSE": "MIT\n",
-        "scripts/install.py": "print('install')\n", "scripts/claude-block.md": "block\n",
+        "scripts/install.py": "import sys; print('install', *sys.argv[1:])\n", "scripts/claude-block.md": "block\n",
         "scripts/wheel_main.py": (release.REPO / "scripts/wheel_main.py").read_text(encoding="utf-8"),
         "scripts/test_install.py": "test\n",
         "skills/session-plan/SKILL.md": "plan\n", "tools/agent-turn/agent_turn.py": "x = 1\n",
@@ -65,10 +65,12 @@ class BuildTest(unittest.TestCase):
             whl = out / "session_workflow-9.1-py3-none-any.whl"
             self.assertIn(f"session-workflow @ {out.as_uri()}/{whl.name} --hash=sha256:{hashlib.sha256(whl.read_bytes()).hexdigest()}",
                           (out / "requirements.lock").read_text())
+            self.assertEqual([x.split()[0].split("=")[0] for x in (out / "requirements.lock").read_text().splitlines()],
+                             ["#", "click", "colorama", "session-workflow"])
             self.assertFalse([n for n in zipfile.ZipFile(whl).namelist() if n.endswith(".png")])
             subprocess.run([sys.executable, "-m", "venv", str(tmp / "venv")], check=True)
             bins = tmp / "venv" / ("Scripts" if os.name == "nt" else "bin")
-            subprocess.run([str(bins / "python"), "-m", "pip", "install", "-q", "--no-index", "--disable-pip-version-check",
+            subprocess.run([str(bins / "python"), "-m", "pip", "install", "-q", "--disable-pip-version-check",
                             "--require-hashes", "-r", "requirements.lock"], cwd=out, check=True)
             env = {**os.environ, "HOME": str(tmp / "home"), "USERPROFILE": str(tmp / "home")}
 
@@ -76,7 +78,10 @@ class BuildTest(unittest.TestCase):
                 return subprocess.run([str(bins / "session-workflow"), *args], env=env, capture_output=True, text=True)
 
             self.assertEqual(run("--version").stdout, "9.1\n")
-            self.assertEqual(run("install").stdout, "install\n")  # the stub install.py ran
+            self.assertEqual(run("install").stdout, "install --targets=claude\n")  # the stub install.py ran
+            self.assertEqual(run("install", "--targets", "claude,codex", "--dry-run", "--no-dashboard", "--force").stdout,
+                             "install --targets=claude,codex --dry-run --force --no-dashboard\n")
+            self.assertIn("copilot", run("install", "--help").stdout)
             app = tmp / "home/.session-workflow/app"
             self.assertTrue((app / "packages/session-ui/dist/cli.js").is_file())
             # An update removes what the older version left there, and only that.

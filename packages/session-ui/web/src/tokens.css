@@ -72,8 +72,8 @@
   --r-panel: 8px;
   --r-pill: 999px;
 
-  /* Reading column: about 80 characters of prose, the same on every doc tab. */
-  --doc-width: 58rem;
+  /* The content column of every page, on a big monitor; text in it keeps its own line length (.prose-g). */
+  --page-width: 100rem;
   color-scheme: light;
 }
 .dark {

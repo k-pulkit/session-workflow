@@ -91,7 +91,7 @@ export function TurnStory({ session, wide }: { session: string; wide: boolean })
         {stale && <Badge tone="muted" title="No step is in focus in Plan.md: this turn is from a step that has closed">old turn</Badge>}
         {behind && !stale && <Badge tone="muted" title="turn.json is older than the last session file change">may be behind</Badge>}
       </div>
-      <div className={clsx("grid items-start gap-4", wide && "grid-cols-[minmax(0,1fr)_minmax(240px,300px)]")}>
+      <div className={clsx("grid items-start gap-4", wide && "grid-cols-[minmax(0,1fr)_clamp(240px,24%,380px)]")}>
         <div className="flex min-w-0 flex-col gap-4">
           {!t && !turn.error && (
             <div className="card"><Empty compact icon={<Activity />} title="No turn reported yet">

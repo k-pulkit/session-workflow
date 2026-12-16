@@ -35,8 +35,8 @@ export function useDocLinks(session: string, from: string): Components {
   }), [session, from]);
 }
 
-/** One session file read whole with its cards in place, under a sticky bar (title, `left` tools, the card bar). */
-export function DocReader({ file, title, left, empty, top, outline }: { file: string; title: ReactNode; left?: ReactNode; empty?: ReactNode; top?: ReactNode; outline?: boolean }) {
+/** One session file read whole with its cards in place, under a sticky bar (title, `left` tools, the card bar); `top` and `after` go around it. */
+export function DocReader({ file, title, left, empty, top, after, outline }: { file: string; title: ReactNode; left?: ReactNode; empty?: ReactNode; top?: ReactNode; after?: ReactNode; outline?: boolean }) {
   const session = useSession();
   const [sp] = useSearchParams();
   const qc = useQueryClient();
@@ -60,9 +60,9 @@ export function DocReader({ file, title, left, empty, top, outline }: { file: st
   const items = useMemo(() => (outline && q.data ? outlineOf(q.data.text) : []), [outline, q.data]);
   const { ref, room } = useRoom(1060);
   return (
-    <div ref={ref} className="flex justify-center">
+    <div ref={ref} className="mx-auto flex max-w-[var(--page-width)] justify-center">
       {items.length > 0 && room && <Outline items={items} onPick={(l) => jumpToLine(l, "start")} />}
-      <div className="min-w-0 max-w-[var(--doc-width)] flex-1 px-6 pb-16 lg:px-8" data-doc-page={file}>
+      <div className="min-w-0 flex-1 px-6 pb-16 lg:px-8" data-doc-page={file}>
         <div className="sticky top-0 z-10 -mx-6 mb-4 flex flex-wrap items-center gap-2 border-b border-line bg-bg/95 px-6 py-1.5 backdrop-blur lg:-mx-8 lg:px-8">
           <span className="min-w-0 truncate text-control font-medium text-ink">{title}</span>
           {left}
@@ -77,6 +77,7 @@ export function DocReader({ file, title, left, empty, top, outline }: { file: st
           : !q.data ? <PageSkeleton rows={5} />
           : <article data-doc className={isPlan ? undefined : "doc-sheet"}><InlineDoc session={session} text={q.data.text} cards={cards} all={all} view={view} components={components} stepHref={stepHref} /></article>}
         {q.data && <DocComments session={session} p={file} />}
+        {after}
       </div>
     </div>
   );
@@ -135,11 +136,13 @@ export function OverviewPage() {
   const sum = useSummary(session);
   return (
     <div className="pb-10">
-      <DocReader outline file="Session.md" title={<span className="font-mono">Session.md</span>} empty={<p className="text-body text-muted">No Session.md in this session.</p>} />
-      <div className="mx-auto max-w-[var(--doc-width)] space-y-4 px-6 lg:px-8">
-        <JournalTailCard session={session} lines={sum.data?.journal_tail ?? []} />
-        <AlignmentCard session={session} />
-      </div>
+      <DocReader
+        outline
+        file="Session.md"
+        title={<span className="font-mono">Session.md</span>}
+        empty={<p className="text-body text-muted">No Session.md in this session.</p>}
+        after={<div className="mt-4 space-y-4"><JournalTailCard session={session} lines={sum.data?.journal_tail ?? []} /><AlignmentCard session={session} /></div>}
+      />
     </div>
   );
 }

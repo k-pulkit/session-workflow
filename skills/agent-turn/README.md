@@ -131,7 +131,7 @@ disable it with `/plugin` so only agent-turn draws the pane.
 
 ### Codex and Copilot CLI
 
-The plugin is Claude Code's only. For Codex and GitHub Copilot CLI, `install.py --target agents`
+The plugin is Claude Code's only. For Codex and GitHub Copilot CLI, `install.py --targets codex,copilot`
 registers `tools/agent-turn/hook.py` (installed once, in `~/.claude/tools/agent-turn/` or, with no Claude Code install, `~/.agents/tools/agent-turn/`)
 as command hooks with the same three notes rules and texts: a "no note on <file> yet" reminder after
 an edit (BUILD, REVIEW), a denied `git commit` at REVIEW while staged files have no note, and a

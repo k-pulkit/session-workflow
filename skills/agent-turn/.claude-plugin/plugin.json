@@ -1,6 +1,6 @@
 {
   "name": "agent-turn",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Session workflow turn panel: the agent reports its plan and wrap-up through the update_plan and wrap_up tools; pane, end-of-turn box, banner status line, SPEC edit warning.",
   "license": "MIT",
   "types": "./types/index.d.ts"

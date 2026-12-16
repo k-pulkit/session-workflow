@@ -446,6 +446,35 @@ class Targets(unittest.TestCase):
         self.assertIn("could not read", self.run_install("--target", "agents")[1])
         self.assertEqual(codex.read_text(), before)
 
+    def test_each_agent_can_be_chosen_on_its_own(self):
+        for name in (".codex", ".copilot"):
+            (self.home / name).mkdir()
+        self.assertEqual(self.run_install("--targets", "cursor")[0], 0)
+        self.assertTrue((self.home / ".agents/skills/session-core/SKILL.md").exists())
+        self.assertEqual([*(self.home / ".codex").iterdir(), *(self.home / ".copilot").iterdir()], [])
+        out = self.run_install("--targets", "Codex")[1]
+        self.assertNotIn("Copilot", out)
+        self.assertTrue((self.home / ".codex/config.toml").exists() and (self.home / ".codex/hooks.json").exists())
+        self.assertEqual(list((self.home / ".copilot").iterdir()), [])
+        self.assertFalse((self.claude / "skills").exists())
+        self.assertEqual(self.run_install("--targets", "copilot")[0], 0)
+        self.assertTrue((self.home / ".copilot/mcp-config.json").exists())
+        self.assertEqual(self.run_install("--targets", "all")[0], 0)
+        self.assertTrue((self.claude / "skills/session-core/SKILL.md").exists())
+
+    def test_targets_list(self):
+        def kinds(value):
+            roots, agents = install.parse_targets(value, self.home, self.claude)
+            return [k for k, _ in roots], agents
+        everyone = {"codex", "cursor", "copilot"}
+        self.assertEqual(kinds("all"), (["claude", "agents"], everyone))
+        self.assertEqual(kinds("claude, codex,claude"), (["claude", "agents"], {"codex"}))
+        self.assertEqual(kinds("agents"), (["agents"], everyone))
+        self.assertEqual(kinds("codex,copilot,./x"), (["agents", "folder"], {"codex", "copilot"}))
+        for bad in ("cluade", "claude,codx", " , "):
+            with self.assertRaises(ValueError):
+                install.parse_targets(bad, self.home, self.claude)
+
     def test_mcp_server_is_merged_into_vscode_user_mcp_json(self):
         label, folder = install.vscode_user_dirs(self.home)[0]
         self.assertEqual(label, "VS Code")

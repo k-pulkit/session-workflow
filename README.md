@@ -23,25 +23,47 @@ Works in Claude Code, Codex, Cursor and GitHub Copilot.
 
 You need Python 3.9 or newer and git. The dashboard also needs Node 20 or newer.
 
-**1. Install** the latest release, v1.0.0:
+**1. Install** the latest release, v1.1.0, with [uv](https://docs.astral.sh/uv/getting-started/installation/):
 
 ```bash
-pip install https://github.com/k-pulkit/session-workflow/releases/download/v1.0.0/session_workflow-1.0.0-py3-none-any.whl
-session-workflow install --dry-run    # shows what would change, installs nothing
-session-workflow install              # Claude Code
+uv tool install https://github.com/k-pulkit/session-workflow/releases/download/v1.1.0/session_workflow-1.1.0-py3-none-any.whl
+session-workflow install --targets claude
 ```
 
-Then start a new chat. The installer asks whether you want the dashboard, zips every file before it overwrites it, and stops
-if you edited an installed one. The wheel needs no other Python package.
+No uv? Use `pip install` with the same address instead of the first line.
 
-| Instead | Do this |
+Pick the agents you use with `--targets`:
+
+| `--targets` | Installs for |
 |---|---|
-| Codex, Cursor or GitHub Copilot | add `--target agents` to both `install` lines |
-| Check the download first | install from the lock file, which names the same wheel and its hash: `pip install --require-hashes -r https://github.com/k-pulkit/session-workflow/releases/download/v1.0.0/requirements.lock` |
-| pip says "externally managed" (Homebrew, Debian, Ubuntu) | `uv tool install https://github.com/k-pulkit/session-workflow/releases/download/v1.0.0/session_workflow-1.0.0-py3-none-any.whl`, or `pipx install` with the same address |
-| Update later | the same commands, with the newer version |
-| From a clone | `git clone --branch v1.0.0 https://github.com/k-pulkit/session-workflow`, then `python3 scripts/install.py` in it |
-| Without Python packages | the zip on the [Releases page](https://github.com/k-pulkit/session-workflow/releases/latest) has the same installer |
+| `claude` | Claude Code (the default) |
+| `codex`, `cursor`, `copilot` | that agent |
+| `claude,codex` | any mix, separated by commas |
+| `all` | all four |
+
+Then start a new chat. The installer asks whether you want the dashboard, zips every file before it overwrites it, and stops
+if you edited an installed one. Add `--dry-run` to see what would change without installing anything.
+
+**Update or reinstall** with the same two steps. For a newer version, use its address from the
+[Releases page](https://github.com/k-pulkit/session-workflow/releases/latest):
+
+```bash
+uv tool install --reinstall https://github.com/k-pulkit/session-workflow/releases/download/v1.1.0/session_workflow-1.1.0-py3-none-any.whl
+session-workflow install --targets claude
+```
+
+With pip, the first line is `pip install --force-reinstall` and the address. If you edited an installed file and want the
+original back, add `--force` to the second line; your version is zipped first.
+
+<details>
+<summary>Other ways to install</summary>
+
+- **Check the download first:** `pip install --require-hashes -r https://github.com/k-pulkit/session-workflow/releases/download/v1.1.0/requirements.lock` pins every package by its hash.
+- **From a clone:** `git clone --branch v1.1.0 https://github.com/k-pulkit/session-workflow`, then `python3 scripts/install.py --targets claude` in it.
+- **Without Python packages:** the zip on the [Releases page](https://github.com/k-pulkit/session-workflow/releases/latest) has the same installer.
+- **`session-workflow` not found** after `uv tool install`: run `uv tool update-shell`, then open a new terminal.
+
+</details>
 
 **2. Look around first** (optional). This opens the dashboard on a made-up project:
 

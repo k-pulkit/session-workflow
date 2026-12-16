@@ -20,7 +20,7 @@ export function TurnPage() {
     return () => clearInterval(t);
   }, [hash, key]);
   return (
-    <div className="page !max-w-[76rem]">
+    <div className="page">
       <h1 className="sr-only">Turns</h1>
       <TurnStory key={session} session={session} wide={wide} />
     </div>

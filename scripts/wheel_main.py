@@ -8,16 +8,10 @@ import subprocess
 import sys
 from pathlib import Path
 
+import click
+
 HERE = Path(__file__).resolve().parent
 LIST = ".bundle-files.json"
-HELP = """session-workflow %s
-
-  session-workflow install [--dry-run] [--target claude,agents] [--dashboard | --no-dashboard] [--force]
-        Install or update the skills, agent-turn and (if you want it) the dashboard.
-        --dry-run shows what would change and installs nothing.
-  session-workflow install --help    every option
-  session-workflow --version
-"""
 
 
 def version() -> str:
@@ -50,17 +44,33 @@ def unpack(app: Path) -> Path:
     return app
 
 
-def main(argv=None) -> int:
-    args = sys.argv[1:] if argv is None else argv
-    if args[:1] == ["--version"]:
-        print(version())
-        return 0
-    if args[:1] != ["install"]:
-        print(HELP % version(), end="")
-        return 0 if not args or args[0] in ("-h", "--help") else 2
+@click.group(context_settings={"help_option_names": ["-h", "--help"]})
+@click.version_option(version(), message="%(version)s")
+def main() -> None:
+    """Agent skills that plan, build and review features with you."""
+
+
+@main.command()
+@click.option("--targets", "--target", default="claude", show_default=True, metavar="LIST",
+              help="Where to install: claude, codex, cursor, copilot, a comma list of them, or all. A skills folder works too.")
+@click.option("--dry-run", is_flag=True, help="Show what would change; install nothing.")
+@click.option("--dashboard/--no-dashboard", default=None, help="Install the session-ui dashboard, or leave it alone. Asks when neither is given.")
+@click.option("--force", is_flag=True, help="Overwrite installed files you edited (they are backed up first).")
+@click.pass_context
+def install(ctx, targets, dry_run, dashboard, force) -> None:
+    """Install, update or reinstall the skills, agent-turn and the dashboard.
+
+    \b
+    session-workflow install --targets all
+    session-workflow install --targets claude,codex
+    """
+    args = [f"--targets={targets}"]
+    args += ["--dry-run"] * dry_run + ["--force"] * force
+    if dashboard is not None:
+        args.append("--dashboard" if dashboard else "--no-dashboard")
     app = unpack(Path.home() / ".session-workflow" / "app")
-    return subprocess.run([sys.executable, str(app / "scripts" / "install.py"), *args[1:]]).returncode
+    ctx.exit(subprocess.run([sys.executable, str(app / "scripts" / "install.py"), *args]).returncode)
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main(prog_name="session-workflow")

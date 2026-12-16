@@ -400,7 +400,7 @@ export function DesignPage() {
       min={180}
       max={420}
       left={<TopicNav session={session} />}
-      right={<div className="h-full min-w-0 overflow-auto"><div className="mx-auto w-full max-w-[var(--doc-width)] px-6 pb-16 pt-3 lg:px-8" id="design-topics">
+      right={<div className="h-full min-w-0 overflow-auto"><div className="mx-auto w-full max-w-[var(--page-width)] px-6 pb-16 pt-3 lg:px-8" id="design-topics">
         <DesignTopics session={session} />
       </div></div>}
     />

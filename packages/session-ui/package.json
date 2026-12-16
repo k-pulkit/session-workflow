@@ -1,6 +1,6 @@
 {
   "name": "session-ui",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Local dashboard for session workflow files (Plan.md, Implementation.md, Journal.md, drafts).",
   "license": "MIT",

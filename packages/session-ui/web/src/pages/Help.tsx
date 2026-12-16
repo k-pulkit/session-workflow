@@ -48,7 +48,7 @@ export function HelpPage() {
   if (!q.data && !q.error) return <PageSkeleton rows={6} />;
   return (
     <div className="h-full overflow-auto">
-      <div className="mx-auto flex max-w-6xl gap-10 px-8 py-10">
+      <div className="mx-auto flex max-w-[var(--page-width)] gap-10 px-8 py-10">
         <nav className="sticky top-0 hidden h-fit max-h-[calc(100vh-6rem)] w-56 shrink-0 overflow-auto lg:block" aria-label="Help index">
           {search("")}
           <div className="mt-4 space-y-4">
@@ -82,9 +82,9 @@ export function HelpPage() {
           {groups.map((g) => (
             <div key={g.title}>
               <h2 className="mt-10 border-b border-line pb-2 text-small font-semibold uppercase tracking-wide text-muted">{g.title}</h2>
-              {g.intro && <div className="mt-4 max-w-3xl"><Markdown>{g.intro}</Markdown></div>}
+              {g.intro && <div className="mt-4"><Markdown>{g.intro}</Markdown></div>}
               {g.parts.map((p) => (
-                <section key={p.id} id={`help-${p.id}`} className="max-w-3xl scroll-mt-6 pt-8">
+                <section key={p.id} id={`help-${p.id}`} className="scroll-mt-6 pt-8">
                   <h3 className="text-xl font-semibold tracking-tight"><Inline>{p.title}</Inline></h3>
                   {p.body && <div className="mt-2"><Markdown>{p.body}</Markdown></div>}
                 </section>

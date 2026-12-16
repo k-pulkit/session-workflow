@@ -1,28 +1,30 @@
 # Installing
 
-The short version is in the [README](../README.md#install). This page holds the detail.
+The short version is in the [README](../README.md#start-in-five-minutes). This page holds the detail.
 
 ```bash
 python3 scripts/install.py --dry-run          # show what would change, write nothing
 python3 scripts/install.py                    # Claude Code (target claude, the default)
-python3 scripts/install.py --target agents    # Codex, Cursor, GitHub Copilot
-python3 scripts/install.py --target ~/some/skills-folder   # any other skills folder
+python3 scripts/install.py --targets claude,codex            # only these agents
+python3 scripts/install.py --targets all                     # Claude Code, Codex, Cursor and GitHub Copilot
+python3 scripts/install.py --targets ~/some/skills-folder    # any other skills folder
 ```
 
-`--target` takes a comma list, for example `--target claude,agents`. Each part is done only when
+`--targets` takes a comma list of `claude`, `codex`, `cursor`, `copilot`, `all` and folders (written as a path). `agents` means the
+last three agents, and `--target` is the same option. Each part is done only when
 something changed, so a second run with nothing new writes nothing.
 
 ## From the wheel
 
-Each release has a wheel, and a `requirements.lock` that holds the wheel's address and its sha256. The commands are in the
-[README](../README.md#start-in-five-minutes). The wheel needs no other Python package. Its one command,
+Each release has a wheel, and a `requirements.lock` that holds the wheel's address and click, each with its sha256. The commands are in the
+[README](../README.md#start-in-five-minutes). The wheel needs one other package, [click](https://click.palletsprojects.com). Its one command,
 `session-workflow install`, takes every option of `install.py`: it unpacks the files into
 `~/.session-workflow/app` and runs the installer there. The dashboard is linked to that folder, so the Python
 package can go once the install is done. An update replaces the files in that folder and leaves anything else in it alone.
 
 `pip install` alone changes nothing in your agent: run `session-workflow install` after it. `pip uninstall` removes only the command.
 
-With [uv](https://docs.astral.sh/uv/), no environment is needed: `uvx --from ./session_workflow-<version>-py3-none-any.whl session-workflow install`.
+To run it once without keeping the command: `uvx --from <the wheel's address> session-workflow install`.
 
 ## From the zip
 
@@ -31,15 +33,15 @@ attaches it to the tag's GitHub Release, beside the wheel: `session-workflow-<ve
 tools, `install.py` and a built dashboard. Download it from the Releases page, then:
 
 ```bash
-unzip session-workflow-v1.0.0.zip && cd session-workflow-v1.0.0
+unzip session-workflow-v1.1.0.zip && cd session-workflow-v1.1.0
 python3 scripts/install.py --dry-run          # same options as above
 python3 scripts/install.py                    # the dashboard too: it is already built (Node 20+)
 ```
 
-To make a release, set the version in `packages/session-ui/package.json` and the README (a test compares them), then push a tag: `git tag v1.0.0 && git push origin v1.0.0`. The repo's Actions need
+To make a release, set the version in `packages/session-ui/package.json` and the README (a test compares them), then push a tag: `git tag v1.1.0 && git push origin v1.1.0`. The repo's Actions need
 write permission (Settings, Actions, General, Workflow permissions) to create the release. To build
 the same zip locally: `python3 scripts/release.py` (after `npm run build` in `packages/session-ui`);
-it writes `dist/session-workflow-<version>.zip` (and, with `--version v1.0.0`, the wheel and its lock) and stops if a packed file holds a home path or an
+it writes `dist/session-workflow-<version>.zip` (and, with `--version v1.1.0`, the wheel and its lock) and stops if a packed file holds a home path or an
 email address.
 
 ## What each target does
@@ -51,12 +53,12 @@ a pointer to session-core and the few rules that must hold on every turn. Your o
 Adds an allow rule to `~/.claude/settings.json` so an `agent_turn.py` call needs no permission prompt.
 The plugin loads as `agent-turn@skills-dir`; `/agent-turn status` checks it.
 
-**Codex, Cursor, Copilot** (`agents`). Copies the session skills into `~/.agents/skills/`, the user
+**Codex, Cursor, Copilot** (`codex`, `cursor`, `copilot`, or `agents` for all three). Each copies the session skills into `~/.agents/skills/`, the user
 skill folder all three read. The agent-turn scripts are not copied into the skills: there is one
 copy per machine, `~/.claude/tools/agent-turn/` when Claude Code is installed, else
 `~/.agents/tools/agent-turn/`, and the skills, the MCP server and the hooks all use it. With Claude's
-folder as the copy, `--target agents` alone does not refresh it; it warns when it is older than the repo.
-Then it registers the agent-turn MCP server:
+folder as the copy, a run without `claude` does not refresh it; it warns when it is older than the repo.
+Then it registers the agent-turn MCP server with the agents you chose:
 
 - Codex: `[mcp_servers.agent-turn]` in `~/.codex/config.toml`.
 - GitHub Copilot CLI: `mcpServers.agent-turn` in `~/.copilot/mcp-config.json`.
@@ -83,7 +85,7 @@ registered command ends in `|| true`, so a missing hook.py never refuses a tool 
 Each only when that agent's folder exists; other keys in the file are kept. Cursor gets the skills
 only: add the server by hand in Cursor's MCP settings (`python3 <agent-turn tools folder>/agent_turn_mcp.py`).
 
-**Any folder.** The session skills only. For `agents` and a folder, the installer writes the absolute
+**Any folder.** The session skills only. For these agents and a folder, the installer writes the absolute
 path of the installed session-core scripts into the skill text, since a skill cannot reach another
 skill's `scripts/` by a relative path.
 
