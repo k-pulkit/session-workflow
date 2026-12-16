@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Copy } from "lucide-react";
 import { testsPassed } from "@shared/checklist";
 import { enc, get, sessionPath, type Config, vscodeHref } from "@/lib/api";
@@ -20,7 +20,7 @@ import { TypePill } from "./Pills";
 import type { Placed } from "./StepCode";
 import { copyText } from "./Toast";
 import { ago, turnState, useNow, useTurn, type TurnItem } from "./TurnPane";
-import { TaskList } from "./Tasks";
+import { StepRow } from "./StepRow";
 import { Badge, Progress } from "./ui";
 
 /**
@@ -308,8 +308,6 @@ function NextSection({ next, events, message }: { next: string[]; events: string
   );
 }
 
-const DOT: Record<Step["marker"], string> = { done: "✓", focus: "●", dropped: "–", todo: "○" };
-
 /** Every pane list shows this many rows, then "show N more" / "show less". */
 export const FOLD = 4;
 
@@ -329,6 +327,7 @@ export function MoreLink({ more, hidden, onClick, ...rest }: { more: boolean; hi
 function PhaseSection({ session, phase, focus }: { session: string; phase: Phase; focus: Step | null }) {
   const { done, total } = phaseProgress(phase);
   const [more, setMore] = useState(false);
+  const nav = useNavigate();
   const at = phase.steps.findIndex((s) => s === focus || s.marker === "focus");
   const rows = more ? phase.steps : visibleSteps(phase.steps, at);
   return (
@@ -337,18 +336,8 @@ function PhaseSection({ session, phase, focus }: { session: string; phase: Phase
         <span className="min-w-0 truncate">Phase {phase.number} — {phase.title}</span>
         <span className="ml-auto shrink-0 font-normal text-muted">{done}/{total}</span>
       </h3>
-      <ul className="space-y-0.5">
-        {rows.map((s) => (
-          <li key={s.line}>
-            <Link to={`${sessionPath(session, "plan")}?line=${s.line}`} data-marker={s.marker}
-              className="flex gap-1.5 rounded-sm px-0.5 py-px hover:bg-raised">
-              <span aria-hidden className={clsx("w-3 shrink-0 text-center", s === focus || s.marker === "focus" ? "text-accent" : s.marker === "done" ? "text-good" : "text-muted")}>{DOT[s.marker] ?? "○"}</span>
-              <span className="shrink-0 font-mono text-small text-muted">S{s.step}</span>
-              <span className={clsx("min-w-0 line-clamp-2", s === focus || s.marker === "focus" ? "font-semibold text-ink" : s.marker === "done" || s.marker === "dropped" ? "text-muted" : "text-ink")}>{s.title}</span>
-            </Link>
-            {(s === focus || s.marker === "focus") && <TaskList step={s} className="py-1 pl-[18px] text-small" />}
-          </li>
-        ))}
+      <ul className="-mx-2 space-y-px">
+        {rows.map((s) => <StepRow key={s.line} s={s} on={s === focus || s.marker === "focus"} onPick={() => nav(`${sessionPath(session, "plan")}?line=${s.line}`)} />)}
       </ul>
       <MoreLink more={more} hidden={phase.steps.length - rows.length} onClick={() => setMore((m) => !m)} data-phase-more />
     </section>
