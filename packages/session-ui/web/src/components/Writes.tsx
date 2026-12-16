@@ -53,7 +53,7 @@ function DeleteButton({ p }: { p: string }) {
   return (
     <>
       <button
-        className="absolute right-1 top-1/2 hidden -translate-y-1/2 rounded-sm px-1 text-bad hover:bg-bad/15 group-hover:block"
+        className="absolute right-3 top-1/2 hidden h-5 w-5 -translate-y-1/2 place-items-center rounded text-bad hover:bg-bad/15 group-hover:grid group-has-[:focus-visible]:grid"
         title="Delete (moves to archive/)"
         aria-label={`delete ${p}`}
         onClick={(e) => { e.preventDefault(); setAsk(true); }}
