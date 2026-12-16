@@ -29,6 +29,8 @@ export interface DesignInfo {
   codeItems?: CodeItem[];
   /** `### Code` bullets marked `pair` and not yet marked done (see openPairItems). */
   openPairItems?: number;
+  /** The task of the first open pair item when it is marked "(pair, to design)": the user designs it before any move. */
+  designNext?: string;
   line: number;
 }
 
@@ -297,6 +299,8 @@ export function parseDesign(text: string): DesignInfo | undefined {
     if (info.hasCode) {
       info.codeItems = codeItems(lines.slice(i + 1));
       info.openPairItems = openPairItems(lines.slice(i + 1));
+      const next = designNext(lines.slice(i + 1));
+      if (next) info.designNext = next;
     }
     return info;
   }
@@ -399,6 +403,16 @@ const PAIR_MARK = /[(\[`]\s*pair\b([^)\]`]*)[)\]`]/i;
  * ends at the next heading.
  */
 export function openPairItems(lines: string[]): number {
+  return pairScan(lines).open;
+}
+
+/** The first open pair item's task ("2b.3", "the step" without one) when its mark says "to design". */
+export function designNext(lines: string[]): string | undefined {
+  return pairScan(lines).next;
+}
+
+function pairScan(lines: string[]): { open: number; next?: string } {
+  let next: string | undefined;
   let inCode = false;
   let fence = false;
   let open = 0;
@@ -415,9 +429,10 @@ export function openPairItems(lines: string[]): number {
     }
     if (!inCode || !/^\s*[-*+]\s/.test(l)) continue;
     const m = PAIR_MARK.exec(l);
-    if (m && !/\bdone\b/i.test(m[1])) open++;
+    if (!m || /\bdone\b/i.test(m[1])) continue;
+    if (++open === 1 && /\bto design\b/i.test(m[1])) next = /\b\d+(?:[a-z]\d*)?\.\d+\b/i.exec(l.slice(0, m.index))?.[0] ?? "the step";
   }
-  return open;
+  return { open, next };
 }
 
 /** A `Status:` past the SPEC questions: "SPEC answered", or any BUILD, DEBUG or REVIEW status. */

@@ -9,9 +9,9 @@ This is mode `pair`, the default. `batch` and `loop` have fewer stops (see Modes
 
 ```
   PLAN          SPEC               BUILD                REVIEW              CLOSE
-  a short   ->  2-3 questions  ->  you say a move,  ->  small batches   ->  design archived,
-  typed step    you answer         the agent writes     with cards; you     journal line,
-                                   it, tests run        say "commit"        step checked off
+  a short   ->  the choices    ->  you design a     ->  small batches   ->  design archived,
+  typed step    that touch         task, then say       with cards; you     journal line,
+                several tasks      each move of it      say "commit"        step checked off
                                         |
                                         +-- a test fails -> session-debug
 ```
@@ -42,7 +42,11 @@ Commit messages stay plain. The design record lives in `ImplementationDone.md`, 
 `**Mode:** pair | batch | loop` in the `Plan.md` header sets who starts each change (no line means `pair`).
 `batch` and `loop` never push, open an MR, deploy, switch branch or add steps. Full rules: [modes.md](../tools/agent-turn/topics/modes.md).
 
-**pair** (default): you say each move on real logic; the agent writes only that move and stops.
+**pair** (default): you design the real logic, then say each move; the agent writes only that move and stops.
+
+Before each `(pair)` task the agent shows you the code as it is now (a cognitune guide, or a short walk in chat), then asks
+four things: how it should work, what can go wrong, what must never happen, and one test that would convince you. It asks
+about the gaps instead of filling them, and gives its own view last. "draft 1.2" hands it the design of one task.
 
 ```
 you>   parse_window: split the label on "+", first part is the cadence, second is delay hours, default 0

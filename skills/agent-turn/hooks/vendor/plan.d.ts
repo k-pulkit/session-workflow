@@ -1,5 +1,5 @@
 // Generated from packages/session-ui/src/shared/plan.ts by `npm run build:mod`. Do not edit.
-// plan.ts sha256: e9950c8c1f5e97da31dcf46406efe72fb055f5870dd39b979dee654b5b7d439e
+// plan.ts sha256: 98aeb46995e4692f1ed6f0ad871c7dfea9996e7fa168f352d86581d9036120d8
 /**
  * Plan.md parser. Pure and dependency-free: the server, the web app, a future CLI subcommand and a
  * Claude Code mod all import it. Real Plan.md files are hand-edited and messy (long lines, bold,
@@ -29,6 +29,8 @@ export interface DesignInfo {
     codeItems?: CodeItem[];
     /** `### Code` bullets marked `pair` and not yet marked done (see openPairItems). */
     openPairItems?: number;
+    /** The task of the first open pair item when it is marked "(pair, to design)": the user designs it before any move. */
+    designNext?: string;
     line: number;
 }
 /** One checklist item of an entry's `### Code` section. */
@@ -160,6 +162,8 @@ export declare function codeItems(lines: string[]): CodeItem[];
  * ends at the next heading.
  */
 export declare function openPairItems(lines: string[]): number;
+/** The first open pair item's task ("2b.3", "the step" without one) when its mark says "to design". */
+export declare function designNext(lines: string[]): string | undefined;
 /** A `Status:` past the SPEC questions: "SPEC answered", or any BUILD, DEBUG or REVIEW status. */
 export declare function pastSpec(status: string | undefined): boolean;
 /**

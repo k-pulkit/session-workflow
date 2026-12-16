@@ -954,7 +954,7 @@ class TopicFiles(unittest.TestCase):
         table = (repo / "AGENTS.md").read_text(encoding="utf-8").split("| Topic | For |")[1].split("\n\n")[0]
         self.assertEqual({n for row in table.splitlines()[2:] for n in re.findall(r"`([a-z-]+)`", row.split("|")[1])}, names)
         self.assertLessEqual(len((repo / "AGENTS.md").read_text(encoding="utf-8").split()), 950)  # the point of the topics
-        for stage in ("plan", "decisions", "spec", "build", "review", "close", "quick", "pair-spec", "pair-build", "pair-review"):
+        for stage in ("plan", "decisions", "spec", "build", "review", "close", "quick", "pair-spec", "pair-design", "pair-build", "pair-review"):
             self.assertIn(stage, names)
             self.assertLessEqual(len(agent_turn.topic_text(stage).split()), 650, stage)
 

@@ -131,7 +131,7 @@ that answers one question.
 
 | Mode | You | Good for |
 |---|---|---|
-| **pair** (default) | say each move on the real logic; the agent writes only that move | code you must know by heart, learning |
+| **pair** (default) | design the real logic yourself, after a guide to the code around it, and say each move; the agent writes only that move | code you must know by heart, learning |
 | **batch** | say "go" once per phase, then review each finished step | most feature work |
 | **loop** | read the results afterwards | well-understood work, with nobody at the keyboard |
 

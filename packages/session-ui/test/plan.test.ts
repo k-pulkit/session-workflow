@@ -187,6 +187,12 @@ describe("open pair items", () => {
     const d = "# I\n\n## Phase 1 / Step 2 [build] — x\nStatus: BUILD, move 1\n\n### SPEC\n- `a.ts` (pair): not in Code\n\n### Code\n- `src/a.ts::f` (pair): new\n- `src/b.ts::g` [pair]: new\n- `src/c.ts` `pair` item\n- `src/d.ts::h` (pair, done): closed\n- `src/e.ts` (agent): wiring\n- a repair note (no mark)\n```\n- `x.ts` (pair)\n```\n\n### BUILD notes\n- `z.ts` (pair)\n";
     expect(parseDesign(d)?.openPairItems).toBe(3);
     expect(parseDesign("## Phase 1 / Step 2 [build] — x\nStatus: SPEC\n")?.openPairItems).toBeUndefined();
+    // The first open pair item decides: "to design" counts only when its turn has come.
+    const code = (...items: string[]) => parseDesign(`## Phase 1 / Step 2 [build] — x\nStatus: BUILD\n\n### Code\n${items.map((i) => `- ${i}\n`).join("")}`);
+    expect(code("1.1 `f` (pair, done): x", "1.2 (pair, to design): y 1.9")?.designNext).toBe("1.2");
+    expect(code("2a1.3 (pair, to design): y")?.designNext).toBe("2a1.3");
+    expect(code("(pair, to design): y")?.designNext).toBe("the step");
+    expect(code("1.1 `f` (pair): x", "1.2 (pair, to design): y")?.designNext).toBeUndefined();
   });
 });
 

@@ -21,7 +21,7 @@ There are two kinds of design. The **feature design** (`design/`, session-design
 | `Plan.md`, `PlanDone.md`, `Session.md`, `Requirements.md` (optional) | session-plan; session-executor ticks the task lines of the step in focus |
 | `design/*` | session-design; in `design/decisions.md` whoever gets the user's answer writes it under `A:` |
 | `Journal.md` | append-only: any session skill appends its own boundary line in session-plan's format; nobody edits or reorders lines |
-| `Implementation.md` | session-design writes the design; session-executor only the `Status:` line, pair marks, `### BUILD notes` and the reset at CLOSE (session-plan writes the empty scaffold once) |
+| `Implementation.md` | session-design writes the design; session-executor the user's design of a `(pair)` task at its turn, the `Status:` line, pair marks, `### BUILD notes` and the reset at CLOSE (session-plan writes the empty scaffold once) |
 | `ImplementationDone.md` | session-executor, append at CLOSE |
 | source/test files, `reference.md` | session-executor |
 | `<session>/lenses/*` | session-executor, session-debug (throwaway, never merged) |

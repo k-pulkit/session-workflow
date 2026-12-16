@@ -7,10 +7,11 @@ Two goals at once: **ship the work**, and **keep it in your head**. Every stop a
 ```mermaid
 flowchart TD
   P[session-plan<br/>first use: creates the session<br/>phases + typed steps] -->|you approve| PICK{pick a step}
-  PICK -->|Plan.md: in focus| S[session-design: SPEC<br/>a starter you fill in, then the design<br/>you approve, items marked pair or agent]
+  PICK -->|Plan.md: in focus| S[session-design: SPEC<br/>the choices that touch several tasks,<br/>tasks marked pair or agent]
   PICK -->|quick| B
   S -->|you say go| B[session-executor: BUILD<br/>agent builds the agent items]
-  B --> H[pair items: you say each move,<br/>the agent writes only that]
+  B --> D[pair task: a guide to the code as it is,<br/>then you design it: four questions]
+  D --> H[you say each move,<br/>the agent writes only that]
   H --> RUN[tests run]
   RUN -->|fails| DBG[session-debug<br/>you name the cause]
   DBG --> B
@@ -27,7 +28,7 @@ In mode `pair` nothing moves on its own (the other modes: see "Mode"). Each "go"
 
 | Type | Use when | You do |
 |---|---|---|
-| `build` | Anything with real behavior — new logic or routine wiring | SPEC answers; in mode `pair`, each move on a `pair` item; your review and "commit" |
+| `build` | Anything with real behavior — new logic or routine wiring | SPEC answers; in mode `pair`, the design and each move of a `(pair)` task; your review and "commit" |
 | `quick` | Config/docs, ~30 min; or no behavior change at any size | Just the build; one proof or a test run at close |
 | `spike` | The plan is not clear yet | Say what would answer the question before each experiment; findings, then re-plan |
 
@@ -39,7 +40,7 @@ One line in `Plan.md`'s header, `**Mode:** pair | batch | loop` (none means `pai
 
 | Mode | What changes |
 |---|---|
-| `pair` | every stop above; on a `pair` item you say each move (about 30 lines at most), the agent writes only that and stops |
+| `pair` | every stop above; you design each `(pair)` task right before it is built, after a guide to the code it touches ("draft 1.2" hands the design over); then you say each move (about 30 lines at most), the agent writes only that and stops |
 | `batch` | you say "go" once per phase on its decision page; the agent builds each step's tasks and commits them locally; you review each finished step once and say "approved" |
 | `loop` | for `/loop` runs: no stops; the agent writes the decision page and the reports but does not wait; it builds every item, fixes a failing test itself, commits locally and moves to the next `[ ]` step |
 

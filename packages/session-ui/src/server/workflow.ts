@@ -24,6 +24,7 @@ export interface WorkflowState {
   stage: string;
   mode: Mode;
   open_pair_items: number;
+  design_next?: string;
   /** build/SPEC: Implementation.md already holds the step's `### Code` section (the approved design). */
   spec_written?: boolean;
   /** batch, loop at SPEC: design/decisions.md has no section for the phase yet. */
@@ -89,7 +90,7 @@ export function workflowFor(dir: string, script = findWorkflowScript()): Workflo
   const type = f.type === "quick" || f.type === "spike" ? f.type : "build";
   const { stage } = stageFromStatus(f.design?.status, f.marker, f.type);
   const st = /^DEBUG\b/i.test(f.design?.status ?? "") ? "DEBUG" : stage && stage !== "PLAN" ? stage : type === "build" ? "SPEC" : "BUILD";
-  out.state = { type, stage: st, mode: plan.mode, open_pair_items: f.design?.openPairItems ?? 0, ...(st === "SPEC" && type === "build" && f.design?.hasCode ? { spec_written: true } : {}) };
+  out.state = { type, stage: st, mode: plan.mode, open_pair_items: f.design?.openPairItems ?? 0, ...(st === "BUILD" && f.design?.designNext ? { design_next: f.design.designNext } : {}), ...(st === "SPEC" && type === "build" && f.design?.hasCode ? { spec_written: true } : {}) };
   if (st === "SPEC" && plan.mode !== "pair" && type === "build") {
     if (!hasDecisions(dir, f.phase)) out.state.decisions_missing = true;
     if (plan.phases.some((p) => p.steps.includes(f) && p.steps.some((s) => s !== f && s.marker === "done" && (s.type === "build" || s.type === "build+hole")))) out.state.phase_started = true;

@@ -17,16 +17,18 @@ Read session-core first. Every message starts with `[DESIGN]`. Never edit source
 
 `quick` and `spike` steps get no step design.
 
-## One process for both
+**The design of a step does not follow the process below.** `update_plan` brings its instructions at `SPEC`: `pair` a one-page frame (topic `pair-spec`), after which the user designs each `(pair)` task at its turn (topic `pair-design`); `batch` and `loop` a decision page per phase and a short design (topics `decisions`, `spec`). "full design for this one" from the user, in any mode: steps 1-6 for that step.
+
+## The process for a feature design
 
 1. Resolve the session. Read the Plan.md step, its `covers:` criteria and its `design:` section. Explore the code read-only.
-2. For a step: the user naming it is the approval to have session-plan mark it `[~]`; do that first, then report with `update_plan` (stage `SPEC`). A cognitune guide on the code as it is now: only when the user asks for one.
+2. For a step: the user naming it is the approval to have session-plan mark it `[~]`; do that first, then report with `update_plan` (stage `SPEC`).
 3. **Give a starter, not a blank page and not an answer.** Write the starter (below) into `drafts/design-<topic>.draft.md` or `drafts/Implementation-<step>.draft.md`, open it, and wait. Only a step with a single small question may ask it in chat instead; two or more go in the file.
-4. **Build on their input.** Fill the same file into the full design from what the user wrote. Keep their `A:` lines in place. On top, a **Differences** list: now that they have answered, where you would have chosen otherwise and why, and any side effect of their choices they may not have seen. Anything you filled or inferred (a blank they left, an expected test output) is marked `[ASSUME]`. Reply in 5 lines at most (the banner does not count).
+4. **Build on their input.** Fill the same file into the full design from what the user wrote. Keep their `A:` lines in place. On top, a **Differences** list: now that they have answered, where you would have chosen otherwise and why, and any side effect of their choices they may not have seen. A blank on a deciding part is a question, never yours to fill. Small things you inferred (an expected test output) are marked `[ASSUME]`. Reply in 5 lines at most (the banner does not count).
 5. **Review loop** until the user says "approved". A question or silence is not approval. "approved" accepts every open `[ASSUME]`; an unanswered `[YOU]` is asked once in the reply and does not block.
 6. Write the real file from the approved draft (markers removed), open it, append one `decision` journal line per SPEC answer, and leave its cards (`session-notes`): `core`/`risk`/`data` on the headings, a `decision` per answer, a `yours` per `pair` item. Report with `update_plan` (no event): the banner then shows `SPEC*(go)`.
 
-**In modes `batch` and `loop`** the steps above do not apply. Follow the instructions `update_plan` brings at `SPEC` (topics `spec` and `decisions`): one decision page per phase with one "go" (`loop` does not wait), then a short step design, no draft. "full design for this one" from the user: do steps 1-6 for that step. A feature design is still never changed on your own: stop and ask.
+A feature design is never changed on your own, in any mode: stop and ask.
 
 ## The starter
 
@@ -86,7 +88,7 @@ Input or failure → what happens.
 Input → expected, naming the criterion when there is one.
 ```
 
-- One `### Code` bullet per item, the mark `(pair)` or `(agent)` right after the symbol (the tools count these). `pair` is real logic the user will say move by move: give its signature and contract, never its body. One `(pair)` bullet per function or handler, never one for two: the tools count bullets as open items, and each "item done" closes one. Outside mode `pair`, mark all `agent`. A task marked in Plan.md decides it: a `(pair)` task has at least one `(pair)` item, an `(agent)` task has none. You think a mark is wrong: ask, never switch it yourself.
+- One `### Code` bullet per item, the mark `(pair)` or `(agent)` right after the symbol (the tools count these). `pair` is real logic the user will say move by move: give its signature and contract, never its body. One `(pair)` bullet per function or handler, never one for two: the tools count bullets as open items, and each "item done" closes one. Outside mode `pair`, mark all `agent`. A task marked in Plan.md decides it: a `(pair)` task is one `(pair, to design)` line until the user has designed it, then at least one `(pair)` item; an `(agent)` task has none. You think a mark is wrong: ask, never switch it yourself.
 - Existing code is cited as `path:line`; paths are relative to `Repo:` (`.` in a single-repo session).
 - About 120 lines at most; cut words, not the step. A step with tasks: group `### Code` and `### Tests` by task number.
 
@@ -94,7 +96,7 @@ Input → expected, naming the criterion when there is one.
 
 After writing `Implementation.md`, end with `Next: go | change <what>`. "go" belongs to session-executor.
 
-When the executor reports that a design cannot work, redesign the affected part through steps 3-6 (the starter covers only that part). Rewrite it in place; never append history.
+When the executor reports that a design cannot work, redesign only the affected part: a `(pair)` task with the user (topic `pair-design`), anything else through steps 3-6. Rewrite it in place; never append history.
 
 ## Hard rule
 

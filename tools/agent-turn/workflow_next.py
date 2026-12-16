@@ -56,6 +56,9 @@ Input fields:
                    says the move is recorded), and "done" returns ok: false
                    with error "pair_items_open".
                    Not an int >= 0: ok: false, error "bad_open_pair_items".
+  design_next      pair, build/BUILD only: the task of the first open pair item
+                   when that item is marked "(pair, to design)": required_now is
+                   then ["task_design (1.2, the user's)"], and no move is asked.
   cause_stated     pair only, build/BUILD "fail" and build/DEBUG "enter": true
                    when the agent already stated the cause as a fact. The
                    guess is then skipped: required_now is []. Default false.
@@ -170,7 +173,7 @@ def _tasks_open(stage, tasks, events):
                    "them [x], or drop one with [-] on the user's word.", events, error="tasks_open")
 
 
-def _build_state(mode, open_items, event="go", tasks=()):
+def _build_state(mode, open_items, event="go", tasks=(), design_next=None):
     """(required_now, message, valid_next_events) while a build step sits in BUILD.
 
     With pair items open the message follows the event: "go" is the first build call,
@@ -189,6 +192,11 @@ def _build_state(mode, open_items, event="go", tasks=()):
                     "you find, then call with event=done.", ["done", "fail"])
         return ([], "Build the step, run the tests and commit. Call again with event=done or fail.",
                 ["done", "fail"])
+    if design_next and event != "undo":
+        return ([f"task_design ({design_next}, the user's)"],
+                f"{design_next} is the user's to design before any code of it (topic pair-design): "
+                "first what the code does today, then their four answers. Build the agent tasks before it alone. Write their design in Implementation.md in "
+                "place of the \"to design\" line, then call with event=enter.", ["enter", "undo"])
     if open_items > 0:
         req, events = [f"move ({_items(open_items)} open)"], ["move_done", "undo", "enter"]
         if event == "move_done":
@@ -301,7 +309,7 @@ def _step_build(stage, event, data, mode):
         return _result(False, stage, [], f"open_pair_items must be an int >= 0, got {open_items!r}.", [],
                         error="bad_open_pair_items")
     tasks = _open_tasks(data)
-    build_req, build_msg, build_events = _build_state(mode, open_items, event, tasks)
+    build_req, build_msg, build_events = _build_state(mode, open_items, event, tasks, data.get("design_next"))
 
     if stage == "SPEC" and mode != "pair":
         page = data.get("decisions_missing") is True
@@ -331,9 +339,14 @@ def _step_build(stage, event, data, mode):
             return _result(True, "SPEC", ["go"], "The step design is written. Wait for the user's \"go\".", ["go"])
         if event == "enter":
             return _result(True, "SPEC", _spec_required(),
-                            "Give the design starter; once the user fills it in and approves the design, "
-                            "write Implementation.md with its ### Code section (code references, interfaces, test cases).",
+                            "Ask the choices that touch more than one task, then write Implementation.md with its ### Code "
+                            "section: the agent items designed, each pair task one line marked \"(pair, to design)\".",
                             ["go"])
+        if event == "go" and mode == "pair" and data.get("spec_written") is False:
+            return _result(False, "SPEC", ["code_plan"],
+                           "Implementation.md has no entry for this step that the tools can read. It starts with the heading "
+                           "\"## Phase N / Step M [build] — <title>\" and has a \"### Code\" section. Fix it, then call again with event=go.",
+                           ["go"], error="spec_missing")
         if event == "go":
             return _result(True, "BUILD", build_req, build_msg, build_events)
         return _result(False, "SPEC", [], f"event {event!r} does not fit stage SPEC.", ["go"],
@@ -502,17 +515,22 @@ PAIR_MARK = re.compile(r"[(\[`]\s*pair\b([^)\]`]*)[)\]`]", re.I)  # plan.ts PAIR
 
 def _open_pair_items(session_dir, focus):
     """`pair` bullets of the step's `### Code` section not marked done (plan.ts openPairItems), or None."""
+    return _pair_scan(session_dir, focus)[0]
+
+
+def _pair_scan(session_dir, focus):
+    """(open `pair` bullets or None, the first one's task when it is marked "to design"): plan.ts openPairItems, designNext."""
     m = re.fullmatch(r"P(\w+)/S(\w+)", focus, re.I)
     try:
         lines = (session_dir / "Implementation.md").read_text(encoding="utf-8").splitlines()
     except OSError:
-        return None
+        return None, None
     head = re.compile(rf"^#{{2,3}}\s+(?:\d{{4}}-\d\d-\d\d\s*[—–-]+\s*)?Phase\s+{m.group(1)}\s*/\s*Step\s+{m.group(2)}\b", re.I)
     start = next((i for i, line in enumerate(lines) if head.match(line)), None)
     if start is None:
-        return None
+        return None, None
     in_code = fence = False
-    count = 0
+    count, todo = 0, None
     for line in lines[start + 1:]:
         if re.match(r"^\s*(```|~~~)", line):
             fence = not fence
@@ -527,7 +545,30 @@ def _open_pair_items(session_dir, focus):
         pm = in_code and re.match(r"^\s*[-*+]\s", line) and PAIR_MARK.search(line)
         if pm and not re.search(r"\bdone\b", pm.group(1), re.I):
             count += 1
-    return count
+            if count == 1 and re.search(r"\bto design\b", pm.group(1), re.I):
+                task = re.search(r"\b\d+(?:[a-z]\d*)?\.\d+\b", line[:line.index(pm.group(0))], re.I)
+                todo = task.group(0) if task else "the step"
+    return count, todo
+
+
+def design_next(session_dir, focus):
+    """The next open pair item when it still waits on the user's design: its task number, "the step" without one, or None.
+
+    A `(pair)` task of Plan.md whose turn it is and that has no pair item in Implementation.md waits on it too.
+    """
+    count, todo = _pair_scan(session_dir, focus)
+    if todo or count:
+        return todo
+    block, step_no = _phase_block(session_dir, focus)
+    tasks = open_tasks(session_dir, focus)
+    if not tasks or not re.search(rf"^\s*- \[[ ~]\]\s+{re.escape(tasks[0])}\s+\(pair\)", block, re.M | re.I):
+        return None
+    try:
+        text = (session_dir / "Implementation.md").read_text(encoding="utf-8")
+    except OSError:
+        text = ""
+    # Every item of it is marked done: it is designed and built, only its tick is missing.
+    return None if re.search(rf"^\s*[-*+]\s.*\b{re.escape(tasks[0])}\b.*\(pair, done\)", text, re.M | re.I) else tasks[0]
 
 
 def _spec_written(session_dir, focus):
@@ -612,6 +653,9 @@ def step_facts(session_dir, focus, stage):
     if stage == "SPEC":
         facts["decisions_missing"] = _decisions_missing(session_dir, focus)
         facts["phase_started"] = _phase_started(session_dir, focus)
+    todo = design_next(session_dir, focus)
+    if todo:
+        facts["design_next"] = todo
     if stage == "REVIEW":
         facts["report_missing"] = not _has_section(session_dir, focus, "Report")
     return facts

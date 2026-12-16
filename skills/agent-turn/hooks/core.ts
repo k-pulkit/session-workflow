@@ -67,6 +67,7 @@ export function wfInput(f: Focus, mode: Mode): Record<string, unknown> {
   const input: Record<string, unknown> = { type: f.wfType, stage: f.stage, event: f.event, mode }
   // workflow_next.py reads open_pair_items in mode pair at build/BUILD only.
   if (mode === 'pair' && f.wfType === 'build' && f.stage === 'BUILD') input.open_pair_items = f.step.design?.openPairItems ?? 0
+  if (input.open_pair_items && f.step.design?.designNext) input.design_next = f.step.design.designNext
   // The approved design is written: SPEC waits on the user's go.
   if (f.wfType === 'build' && f.stage === 'SPEC' && f.step.design?.hasCode) input.spec_written = true
   if (f.wfType === 'build' && f.stage === 'SPEC' && f.phaseStarted) input.phase_started = true

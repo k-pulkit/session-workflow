@@ -77,7 +77,7 @@ Name the owning skill for each fix; never fix it yourself. For tool-found issues
 | Skill | Use when | Say |
 |---|---|---|
 | `session-plan` | Start/resume a feature; make or change phases, steps and tasks; slim a plan that grew too long; change the session mode; check a step off or drop it. | "start a session for X", "plan this", "slim the plan", "mode batch", "check off step 3", "drop step 4" |
-| `session-design` | Write the feature design or the design of the step you picked, from a starter you fill in. | "design step 3", "write the design", "the design is wrong" |
+| `session-design` | Write the feature design from a starter you fill in, or the frame of the step you picked. | "design step 3", "write the design", "the design is wrong" |
 | `session-executor` | Build a designed step; review your own diff. | "go", "build step 3", "review my code" |
 | `session-debug` | Something failed and you want to find the cause. | "help me debug this" |
 | `session-learn` | Understand a concept, compare options, get a repo guide, review an MR; for practice on written code it points you to cognitune. | "teach me X", "X vs Y", "review MR 123" |

@@ -71,9 +71,10 @@ it("marks SPEC and REVIEW skipped on a quick step, and REVIEW points to the chat
 
 it("yourMove: one sentence per stage, mode and step type", () => {
   const o = { stage: "BUILD", type: "build", mode: "pair", openPairItems: 0 };
-  expect(yourMove({ ...o, stage: "SPEC" })).toBe("Fill in the design starter, then approve the design.");
+  expect(yourMove({ ...o, stage: "SPEC" })).toBe("Answer the questions that touch more than one task, then say go.");
   expect(yourMove({ ...o, stage: "SPEC", specWritten: true })).toBe("Read the design in Implementation.md, then say go.");
   expect(yourMove({ ...o, openPairItems: 2 })).toBe("Say your next move.");
+  expect(yourMove({ ...o, openPairItems: 2, required: ["task_design (1.2, the user's)"] })).toBe("Design 1.2: read the guide, then answer the four questions in chat.");
   expect(yourMove(o)).toBe("Wait for the agent to finish the build.");
   expect(yourMove({ ...o, mode: "full", openPairItems: 2 })).toBe("Wait for the agent to finish the build.");
   expect(yourMove({ ...o, stage: "DEBUG" })).toBe("Read the evidence and name the cause.");

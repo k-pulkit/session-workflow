@@ -4,7 +4,7 @@ cognitune is a free app on the user's computer that shows notes inside the code 
 
 - **One guide per step, at REVIEW**, with the `cognitune-guide` skill, on the diff of the whole step (from the commit before its first task to the last). One part per task, in reading order. Written for a reader new to the code: what changes for the user, why this way, where to look hard. Pass its link as `guide` on `batch_ready`.
 - `pair` commits per batch after the review: there each staged batch gets its guide (`"head": "STAGED"`).
-- A guide on the old code before the design: only when the user asks for one.
+- `pair`, before the user designs a `(pair)` task: a guide on the code as it is now, no diff (topic `pair-design`). It explains, it never hints at the solution. `batch`, `loop`: only when the user asks.
 - "skip guide" → `guide: "skip"` for this step.
 - The skill is missing or old, or the app is not running: `update_plan` says so once, with the fix. Tell the user, then go on; the report is enough.
 - The user says "go on without guides": set `**Guides:** off`.

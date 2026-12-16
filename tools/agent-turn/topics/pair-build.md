@@ -1,8 +1,8 @@
 # BUILD (mode pair)
 
-Build what `### Code` and `### Tests` say, nothing more. Tasks in order: an `(agent)` task you build and tick; a `(pair)` task goes by the user's moves and is ticked when they close it.
+Build what `### Code` and `### Tests` say, nothing more. Tasks in order: an `(agent)` task you build and tick; a `(pair)` task is first designed by the user (topic `pair-design`, at its turn, not before), then goes by their moves and is ticked when they close it.
 
-Build the `agent` items and the tests; leave each `pair` item as a signature stub. Tests red on a stub are expected, not a `fail`. Write `<session>/reference.md` (pair items, file map, concepts, a toy example that uses a different call than the item needs, doc links; never the item's logic). Then, for the `(pair)` items:
+Build the `agent` items with their tests. For a designed `(pair)` task, write the tests the user named and leave each `pair` item as a signature stub. Tests red on a stub are expected, not a `fail`. Write `<session>/reference.md` (pair items, file map, concepts, a toy example that uses a different call than the item needs, doc links; never the item's logic). Then, for the `(pair)` items:
 
 1. List the open items and wait. Never suggest a move or part of one.
 2. A vague move ("do the rest"): `Nothing written. Say the move as: input, what the code does, result or error.`

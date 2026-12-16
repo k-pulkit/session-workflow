@@ -1,5 +1,5 @@
 // Generated from packages/session-ui/src/shared/plan.ts by `npm run build:mod`. Do not edit.
-// plan.ts sha256: e9950c8c1f5e97da31dcf46406efe72fb055f5870dd39b979dee654b5b7d439e
+// plan.ts sha256: 98aeb46995e4692f1ed6f0ad871c7dfea9996e7fa168f352d86581d9036120d8
 
 // src/shared/plan.ts
 var MODES = ["pair", "batch", "loop"];
@@ -135,6 +135,8 @@ function parseDesign(text) {
     if (info.hasCode) {
       info.codeItems = codeItems(lines.slice(i + 1));
       info.openPairItems = openPairItems(lines.slice(i + 1));
+      const next = designNext(lines.slice(i + 1));
+      if (next) info.designNext = next;
     }
     return info;
   }
@@ -209,6 +211,13 @@ function codeItems(lines) {
 }
 var PAIR_MARK = /[(\[`]\s*pair\b([^)\]`]*)[)\]`]/i;
 function openPairItems(lines) {
+  return pairScan(lines).open;
+}
+function designNext(lines) {
+  return pairScan(lines).next;
+}
+function pairScan(lines) {
+  let next;
   let inCode = false;
   let fence = false;
   let open = 0;
@@ -225,9 +234,10 @@ function openPairItems(lines) {
     }
     if (!inCode || !/^\s*[-*+]\s/.test(l)) continue;
     const m = PAIR_MARK.exec(l);
-    if (m && !/\bdone\b/i.test(m[1])) open++;
+    if (!m || /\bdone\b/i.test(m[1])) continue;
+    if (++open === 1 && /\bto design\b/i.test(m[1])) next = /\b\d+(?:[a-z]\d*)?\.\d+\b/i.exec(l.slice(0, m.index))?.[0] ?? "the step";
   }
-  return open;
+  return { open, next };
 }
 function pastSpec(status) {
   const s = (status ?? "").trim();
@@ -477,6 +487,7 @@ export {
   allSteps,
   codeItems,
   designLinkIn,
+  designNext,
   hasCodeSection,
   holeDue,
   lastOwnedHole,

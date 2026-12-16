@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from workflow_next import from_session, main, open_tasks, step
+from workflow_next import _pair_scan, design_next, from_session, main, open_tasks, step
 
 
 class BuildLoop(unittest.TestCase):
@@ -28,6 +28,43 @@ class BuildLoop(unittest.TestCase):
         # Notes are checked first; with neither missing the batch goes through.
         self.assertEqual(step({**base, "guide_missing": True, "notes_missing": ["a.py"]})["error"], "notes_missing")
         self.assertTrue(step({**base, "guide_missing": False})["ok"])
+
+    def test_a_pair_task_is_designed_by_the_user_before_any_move(self):
+        base = {"type": "build", "stage": "BUILD", "mode": "pair", "open_pair_items": 2, "design_next": "1.2"}
+        for ev in ("enter", "move_done"):
+            out = step({**base, "event": ev})
+            self.assertEqual((out["ok"], out["stage"], out["required_now"]), (True, "BUILD", ["task_design (1.2, the user's)"]), ev)
+        self.assertEqual(step({**base, "stage": "SPEC", "event": "go"})["required_now"], ["task_design (1.2, the user's)"])
+        self.assertEqual(step({**base, "event": "done"})["error"], "pair_items_open")
+        self.assertEqual(step({**base, "event": "enter", "design_next": None})["required_now"], ["move (2 pair items open)"])
+        self.assertNotIn("task_design", json.dumps(step({**base, "event": "enter", "mode": "batch"})))
+
+    def test_design_next_is_the_first_open_pair_item(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for items, want in ((["1.1 `f` (pair, done): x", "1.2 (pair, to design): y 1.9"], (1, "1.2")),
+                                (["2a1.3 (pair, to design): y"], (1, "2a1.3")),
+                                (["(pair, to design): y"], (1, "the step")),
+                                (["1.1 `f` (pair): x", "1.2 (pair, to design): y"], (2, None))):
+                Path(tmp, "Implementation.md").write_text("## Phase 1 / Step 1 [build] — a\nStatus: BUILD\n\n### Code\n"
+                                                          + "".join(f"- {i}\n" for i in items), encoding="utf-8")
+                self.assertEqual(_pair_scan(Path(tmp), "P1/S1"), want)
+
+    def test_a_pair_task_without_an_item_still_waits_on_its_design(self):
+        plan = "# Plan\n**Mode:** pair\n\n## Phase 1 — A\n- [~] Step 1 [build]: a\n  - [%s] 1.1 (agent) x\n  - [ ] 1.2 (pair) y\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, "Implementation.md").write_text("## Step 1 — a heading the tools cannot read\n", encoding="utf-8")
+            for mark, want in ((" ", None), ("x", "1.2")):
+                Path(tmp, "Plan.md").write_text(plan % mark, encoding="utf-8")
+                self.assertEqual(design_next(Path(tmp), "P1/S1"), want)
+            Path(tmp, "Implementation.md").write_text("## Phase 1 / Step 1 [build] — a\n\n### Code\n- 1.2 `f` (pair, done): y\n", encoding="utf-8")
+            self.assertIsNone(design_next(Path(tmp), "P1/S1"))
+        out = step({"type": "build", "stage": "BUILD", "event": "enter", "mode": "pair", "design_next": "1.2"})
+        self.assertEqual(out["required_now"], ["task_design (1.2, the user's)"])
+
+    def test_go_needs_an_entry_the_tools_can_read(self):
+        out = step({"type": "build", "stage": "SPEC", "event": "go", "mode": "pair", "spec_written": False})
+        self.assertEqual((out["ok"], out["error"], out["stage"]), (False, "spec_missing", "SPEC"))
+        self.assertIn("## Phase N / Step M [build]", out["message"])
 
     def test_spec_written_waits_on_go(self):
         out = step({"type": "build", "stage": "SPEC", "event": "enter", "spec_written": True})

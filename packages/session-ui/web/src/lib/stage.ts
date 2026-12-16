@@ -46,12 +46,14 @@ export function yourMove(o: { stage: string; type: string; mode: Mode | string; 
     if (mode === "batch" && stage === "REVIEW") return "Review the step: the report in Implementation.md and the guide, then say approved.";
     return `Nothing: ${mode} mode runs this step.`;
   }
-  if (stage === "SPEC") return o.specWritten ? "Read the design in Implementation.md, then say go." : "Fill in the design starter, then approve the design.";
+  if (stage === "SPEC") return o.specWritten ? "Read the design in Implementation.md, then say go." : "Answer the questions that touch more than one task, then say go.";
   if (stage === "DEBUG") return "Read the evidence and name the cause.";
   if (stage === "REVIEW") return "Read the batch summary in chat, then say commit.";
   if (stage === "CLOSE") return "Nothing: the agent closes the step.";
   if (stage === "BUILD") {
     if (type === "quick" || type === "spike") return "Wait for the agent; it says done when finished.";
+    const design = mode === "pair" ? o.required?.map((r) => /^task_design \((.+?),/.exec(r)?.[1]).find(Boolean) : undefined;
+    if (design) return `Design ${design}: read the guide, then answer the four questions in chat.`;
     return mode === "pair" && (o.openPairItems ?? 0) > 0 ? "Say your next move." : "Wait for the agent to finish the build.";
   }
   return "Nothing yet: the agent is between stages.";

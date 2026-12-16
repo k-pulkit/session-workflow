@@ -20,7 +20,7 @@ A request unrelated to the step in focus gets the OFF-FLOW banner; if it would e
 
 | Mode | BUILD | REVIEW | In short |
 |---|---|---|---|
-| `pair` | topic `pair-build` | topic `pair-review` | you build the `(agent)` items, the user says each move of a `(pair)` item, a review per file, "commit" |
+| `pair` | topics `pair-design`, `pair-build` | topic `pair-review` | you build the `(agent)` tasks; the user designs each `(pair)` task, then says each move; a review per file, "commit" |
 | `batch` | topic `build` | topic `review` | task by task with a commit each, then one review of the whole step, "approved" |
 | `loop` | topic `build` | topic `review` | the step in one commit, then its report; no wait |
 
@@ -36,4 +36,4 @@ On request: read the diff and the code around it; ask toward each real issue (co
 
 ## Hard rule
 
-Edits source, tests, `reference.md`, `ImplementationDone.md` (append at CLOSE), and in `Implementation.md` only the `Status:` line, pair marks, `### BUILD notes`, `### Report` and the reset at CLOSE. In Plan.md only the task markers of the step in focus, and its check-off as topic `close` says. Never `design/`. Never push, open an MR, switch branches or run AWS actions on your own.
+Edits source, tests, `reference.md`, `ImplementationDone.md` (append at CLOSE), and in `Implementation.md` only the user's design of a `(pair)` task (topic `pair-design`), the `Status:` line, pair marks, `### BUILD notes`, `### Report` and the reset at CLOSE. In Plan.md only the task markers of the step in focus, and its check-off as topic `close` says. Never `design/`. Never push, open an MR, switch branches or run AWS actions on your own.

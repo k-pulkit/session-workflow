@@ -343,6 +343,8 @@ NUDGES = {
     "old": ("Guides are on, but cognitune's guide skill is out of date and may not work. Tell the user once: update it in "
             "cognitune under Settings > Agent skills (/settings#skills). An option for the user: go on without guides."),
 }
+NUDGE_END_PAIR = (" Do not wait for an answer. Without a guide, explain the code in chat before the user designs a (pair) task "
+                  "(topic pair-design); at REVIEW the summary is enough.")
 NUDGE_END = " Do not wait for an answer: without a guide, the report is enough."
 
 
@@ -706,10 +708,13 @@ def extras(args, state, session_dir):
     name = stage_topic(kind, stage, mode)
     if name and (TOPICS_DIR / f"{name}.md").is_file() and not told(state, f"topic:{name}"):
         out.append(f"How to do this stage ({name}; shown once, help: \"{name}\" shows it again):\n\n{topic_text(name)}")
-    if step and kind == "build" and stage in ("SPEC", "REVIEW") and args.guide is None and guides_state(plan_md)[0]:
+    designing = any(str(r).startswith("task_design") for r in rules.get("required_now") or [])
+    if designing and (TOPICS_DIR / "pair-design.md").is_file() and not told(state, "topic:pair-design"):
+        out.append(f"How to do this (pair-design; shown once, help: \"pair-design\" shows it again):\n\n{topic_text('pair-design')}")
+    if step and kind == "build" and (stage in ("SPEC", "REVIEW") or designing) and args.guide is None and guides_state(plan_md)[0]:
         problem = guide_problem()
         if problem and not told(state, f"nudge:{problem}"):
-            out.append("cognitune: " + NUDGES[problem] + NUDGE_END)
+            out.append("cognitune: " + NUDGES[problem] + (NUDGE_END_PAIR if mode == "pair" else NUDGE_END))
     return out
 
 
