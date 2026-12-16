@@ -6,7 +6,7 @@ The short version is in the [README](../README.md#start-in-five-minutes). This p
 python3 scripts/install.py --dry-run          # show what would change, write nothing
 python3 scripts/install.py                    # Claude Code (target claude, the default)
 python3 scripts/install.py --targets claude,codex            # only these agents
-python3 scripts/install.py --targets all                     # Claude Code, Codex, Cursor and GitHub Copilot
+python3 scripts/install.py --targets all --dashboard         # Claude Code, Codex, Cursor and GitHub Copilot, and the dashboard
 python3 scripts/install.py --targets ~/some/skills-folder    # any other skills folder
 ```
 

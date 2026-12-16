@@ -27,30 +27,31 @@ You need Python 3.9 or newer and git. The dashboard also needs Node 20 or newer.
 
 ```bash
 uv tool install --python 3.12 https://github.com/k-pulkit/session-workflow/releases/download/v1.1.1/session_workflow-1.1.1-py3-none-any.whl
-session-workflow install --targets claude
+session-workflow install --targets all --dashboard
 ```
 
 `--python` picks the Python version the command runs on (3.9 or newer); uv downloads it if you do not have it.
 No uv? Use `pip install` with the same address instead of the first line.
 
-Pick the agents you use with `--targets`:
+This installs for every agent, with the dashboard. To install less, change the options:
 
-| `--targets` | Installs for |
+| Option | What you get |
 |---|---|
-| `claude` | Claude Code (the default) |
-| `codex`, `cursor`, `copilot` | that agent |
-| `claude,codex` | any mix, separated by commas |
-| `all` | all four |
+| `--targets all` | Claude Code, Codex, Cursor and GitHub Copilot |
+| `--targets claude` | one agent: `claude`, `codex`, `cursor` or `copilot` (`claude` when you leave `--targets` out) |
+| `--targets claude,codex` | any mix, separated by commas |
+| `--dashboard` | the `session-ui` dashboard too (needs Node 20 or newer) |
+| `--no-dashboard` | no dashboard; with neither option, the installer asks |
+| `--dry-run` | shows what would change, installs nothing |
 
-Then start a new chat. The installer asks whether you want the dashboard, zips every file before it overwrites it, and stops
-if you edited an installed one. Add `--dry-run` to see what would change without installing anything.
+Then start a new chat. The installer zips every file before it overwrites it, and stops if you edited an installed one.
 
 **Update or reinstall** with the same two steps. For a newer version, use its address from the
 [Releases page](https://github.com/k-pulkit/session-workflow/releases/latest):
 
 ```bash
 uv tool install --reinstall --python 3.12 https://github.com/k-pulkit/session-workflow/releases/download/v1.1.1/session_workflow-1.1.1-py3-none-any.whl
-session-workflow install --targets claude
+session-workflow install --targets all --dashboard
 ```
 
 A dashboard you already have is updated too, also one from an older clone. Stop `session-ui` and start it again to see it.
@@ -62,7 +63,7 @@ original back, add `--force` to the second line; your version is zipped first.
 <summary>Other ways to install</summary>
 
 - **Check the download first:** `pip install --require-hashes -r https://github.com/k-pulkit/session-workflow/releases/download/v1.1.1/requirements.lock` pins every package by its hash.
-- **From a clone:** `git clone --branch v1.1.1 https://github.com/k-pulkit/session-workflow`, then `python3 scripts/install.py --targets claude` in it.
+- **From a clone:** `git clone --branch v1.1.1 https://github.com/k-pulkit/session-workflow`, then `python3 scripts/install.py --targets all --dashboard` in it.
 - **Without Python packages:** the zip on the [Releases page](https://github.com/k-pulkit/session-workflow/releases/latest) has the same installer.
 - **`session-workflow` not found** after `uv tool install`: run `uv tool update-shell`, then open a new terminal.
 
