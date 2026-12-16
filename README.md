@@ -26,10 +26,9 @@ You need Python 3.9 or newer and git. The dashboard also needs Node 20 or newer.
 **1. Install** the latest release, v1.0.0:
 
 ```bash
-python3 -m venv ~/.session-workflow/venv
-~/.session-workflow/venv/bin/pip install https://github.com/k-pulkit/session-workflow/releases/download/v1.0.0/session_workflow-1.0.0-py3-none-any.whl
-~/.session-workflow/venv/bin/session-workflow install --dry-run    # shows what would change, installs nothing
-~/.session-workflow/venv/bin/session-workflow install              # Claude Code
+pip install https://github.com/k-pulkit/session-workflow/releases/download/v1.0.0/session_workflow-1.0.0-py3-none-any.whl
+session-workflow install --dry-run    # shows what would change, installs nothing
+session-workflow install              # Claude Code
 ```
 
 Then start a new chat. The installer asks whether you want the dashboard, zips every file before it overwrites it, and stops
@@ -39,8 +38,8 @@ if you edited an installed one. The wheel needs no other Python package.
 |---|---|
 | Codex, Cursor or GitHub Copilot | add `--target agents` to both `install` lines |
 | Check the download first | install from the lock file, which names the same wheel and its hash: `pip install --require-hashes -r https://github.com/k-pulkit/session-workflow/releases/download/v1.0.0/requirements.lock` |
-| Update later | the last three lines, with the newer tag |
-| Windows | `Scripts` in place of `bin` |
+| pip says "externally managed" (Homebrew, Debian, Ubuntu) | `uv tool install https://github.com/k-pulkit/session-workflow/releases/download/v1.0.0/session_workflow-1.0.0-py3-none-any.whl`, or `pipx install` with the same address |
+| Update later | the same commands, with the newer version |
 | From a clone | `git clone --branch v1.0.0 https://github.com/k-pulkit/session-workflow`, then `python3 scripts/install.py` in it |
 | Without Python packages | the zip on the [Releases page](https://github.com/k-pulkit/session-workflow/releases/latest) has the same installer |
 

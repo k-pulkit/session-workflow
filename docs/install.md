@@ -17,8 +17,8 @@ something changed, so a second run with nothing new writes nothing.
 Each release has a wheel, and a `requirements.lock` that holds the wheel's address and its sha256. The commands are in the
 [README](../README.md#start-in-five-minutes). The wheel needs no other Python package. Its one command,
 `session-workflow install`, takes every option of `install.py`: it unpacks the files into
-`~/.session-workflow/app` and runs the installer there. The dashboard is linked to that folder, so the virtual
-environment can go once the install is done. An update replaces the files in that folder and leaves anything else in it alone.
+`~/.session-workflow/app` and runs the installer there. The dashboard is linked to that folder, so the Python
+package can go once the install is done. An update replaces the files in that folder and leaves anything else in it alone.
 
 `pip install` alone changes nothing in your agent: run `session-workflow install` after it. `pip uninstall` removes only the command.
 
