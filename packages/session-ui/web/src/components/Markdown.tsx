@@ -259,6 +259,9 @@ export function stepRow(children: React.ReactNode, mark: "done" | "focus" | "dro
   const covers: string[] = [];
   meta = meta.map((c) => (typeof c === "string" ? c.replace(COVERS, (_, ids: string) => { covers.push(...ids.split(/\s*,\s*/)); return ""; }) : c));
   if (typeof meta[0] === "string") meta[0] = meta[0].replace(/^\s*why(?:\s+[\w+]+)?:\s*/, "");
+  // A few ids sit on the right; many get their own line, or they would squeeze the title to a word per line.
+  const chips = covers.map((c) => <span key={c} className="req-chip" title={`Covers ${c}`}>{c}</span>);
+  const below = covers.length > 3;
   const has = (xs: React.ReactNode[]) => xs.some((x) => (typeof x === "string" ? x.trim() : x));
   return (
     <>
@@ -268,12 +271,13 @@ export function stepRow(children: React.ReactNode, mark: "done" | "focus" | "dro
         <span className="step-title">{title}</span>
         <span className="step-tags">
           {m[2] && <span className="step-repo">{m[2]}</span>}
-          {covers.map((c) => <span key={c} className="req-chip" title={`Covers ${c}`}>{c}</span>)}
+          {!below && chips}
           {type ? <TypePill type={type} /> : <span className="text-label text-muted">{m[3]}</span>}
           {href && <Link to={href} className="step-open" title={`Open step ${m[1]} on Now`} aria-label={`Open step ${m[1]} on Now`}><ArrowRight className="h-4 w-4" /></Link>}
         </span>
       </span>
       {has(meta) && <span className="step-meta">{meta}</span>}
+      {below && <span className="step-covers" aria-label="Covers">{chips}</span>}
       {has(outcome) && <span className="step-outcome" data-step-outcome>{outcome}</span>}
       {lists.length > 0 && <div className="step-tasks">{lists}</div>}
     </>

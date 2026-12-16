@@ -166,11 +166,12 @@ body {
 .prose-g .step-head { display: flex; align-items: flex-start; gap: 0.75rem; }
 .prose-g .step-no { font-size: 13px; color: rgb(var(--muted)); min-width: 1.4rem; line-height: 20px; }
 .prose-g .step-title { flex: 1; font-size: 14.5px; font-weight: 550; line-height: 1.4; color: rgb(var(--ink)); min-width: 0; }
-.prose-g .step-tags { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0.35rem; margin-left: 0.5rem; }
+.prose-g .step-tags { flex: 0 1 auto; max-width: 45%; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0.35rem; margin-left: 0.5rem; }
 .prose-g .step-open { display: inline-grid; place-items: center; height: 20px; width: 24px; border-radius: 5px; color: rgb(var(--muted)); }
 .prose-g .step-open:hover { background: rgb(var(--accent) / 0.12); color: rgb(var(--accent)); }
 .prose-g .step-repo { font-size: 12px; color: rgb(var(--muted)); white-space: nowrap; }
 .prose-g .step-meta, .prose-g .step-outcome { display: block; margin: 0.15rem 0 0 calc(5.25rem + 1.4rem + 1.5rem); max-width: 80ch; font-size: 13px; line-height: 1.5; color: rgb(var(--muted)); }
+.prose-g .step-covers { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0.35rem 0 0.25rem calc(5.25rem + 1.4rem + 1.5rem); }
 .prose-g .step-meta::first-letter { text-transform: uppercase; }
 .prose-g .step-outcome { color: rgb(var(--good)); }
 .prose-g .step-tasks { margin: 0.35rem 0 0 calc(5.25rem + 1.4rem + 1.5rem); font-size: 13px; line-height: 1.55; }
@@ -188,8 +189,8 @@ body {
 @media (max-width: 700px) {
   .prose-g .step-head { flex-wrap: wrap; }
   .prose-g .step-title { flex-basis: 100%; order: 3; }
-  .prose-g .step-tags { margin-left: auto; }
-  .prose-g .step-meta, .prose-g .step-outcome, .prose-g .step-tasks { margin-left: 0; }
+  .prose-g .step-tags { margin-left: auto; max-width: none; }
+  .prose-g .step-meta, .prose-g .step-covers, .prose-g .step-outcome, .prose-g .step-tasks { margin-left: 0; }
   [data-inline-doc] .prose-g:has(> ul:last-child > li[data-step-row]) + .cards-under { padding-left: 1.1rem; }
 }
 /* Headings are plain words: the size and the space above say the level. Phase and step numbers (Markdown headingParts) read as quiet text. */

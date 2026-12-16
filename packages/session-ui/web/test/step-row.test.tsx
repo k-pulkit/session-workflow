@@ -37,6 +37,16 @@ it("a Plan.md step is a table row: status, number, title, criteria and type, the
   m.unmount();
 });
 
+it("many requirement ids go on their own line under the title, not beside it; up to three stay on the right", async () => {
+  const ids = (n: number) => Array.from({ length: n }, (_, i) => `R1.${i + 1}`);
+  const m = await mount(<Markdown>{`- [~] Step 1 [build]: a — why: b. covers: ${ids(16).join(", ")}\n- [ ] Step 2 [build]: c — why: d. covers: ${ids(3).join(", ")}`}</Markdown>);
+  const [many, few] = [...m.el.querySelectorAll("li[data-step-row]")];
+  const text = (el: Element, at: string) => [...el.querySelectorAll(`${at} .req-chip`)].map((c) => c.textContent);
+  expect([text(many, ".step-head"), text(many, ".step-covers")]).toEqual([[], ids(16)]);
+  expect([text(few, ".step-head"), text(few, ".step-covers")]).toEqual([ids(3), []]);
+  m.unmount();
+});
+
 it("phase, step and step-section headings get their chip form; other headings stay plain", async () => {
   const md = ["## Phase 28 — Pane: live", "## 2026-12-11 — Phase 28 / Step 6 [build] — Dashboard font", "### Code", "## Notes"].join("\n\n");
   const m = await mount(<Markdown>{md}</Markdown>);
