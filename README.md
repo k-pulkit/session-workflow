@@ -27,17 +27,18 @@ You need Python 3.9 or newer and git. The dashboard also needs Node 20 or newer.
 
 ```bash
 python3 -m venv ~/.session-workflow/venv
-~/.session-workflow/venv/bin/pip install --require-hashes -r https://github.com/k-pulkit/session-workflow/releases/download/v1.0.0/requirements.lock
+~/.session-workflow/venv/bin/pip install https://github.com/k-pulkit/session-workflow/releases/download/v1.0.0/session_workflow-1.0.0-py3-none-any.whl
 ~/.session-workflow/venv/bin/session-workflow install --dry-run    # shows what would change, installs nothing
 ~/.session-workflow/venv/bin/session-workflow install              # Claude Code
 ```
 
 Then start a new chat. The installer asks whether you want the dashboard, zips every file before it overwrites it, and stops
-if you edited an installed one. The lock file pins the package by its hash, and it needs no other Python package.
+if you edited an installed one. The wheel needs no other Python package.
 
 | Instead | Do this |
 |---|---|
 | Codex, Cursor or GitHub Copilot | add `--target agents` to both `install` lines |
+| Check the download first | install from the lock file, which names the same wheel and its hash: `pip install --require-hashes -r https://github.com/k-pulkit/session-workflow/releases/download/v1.0.0/requirements.lock` |
 | Update later | the last three lines, with the newer tag |
 | Windows | `Scripts` in place of `bin` |
 | From a clone | `git clone --branch v1.0.0 https://github.com/k-pulkit/session-workflow`, then `python3 scripts/install.py` in it |

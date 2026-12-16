@@ -14,7 +14,7 @@ something changed, so a second run with nothing new writes nothing.
 
 ## From the wheel
 
-Each release has a wheel and a `requirements.lock` that pins it by its sha256. The commands are in the
+Each release has a wheel, and a `requirements.lock` that holds the wheel's address and its sha256. The commands are in the
 [README](../README.md#start-in-five-minutes). The wheel needs no other Python package. Its one command,
 `session-workflow install`, takes every option of `install.py`: it unpacks the files into
 `~/.session-workflow/app` and runs the installer there. The dashboard is linked to that folder, so the virtual

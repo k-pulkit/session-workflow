@@ -92,6 +92,7 @@ class BuildTest(unittest.TestCase):
         number = json.loads((release.REPO / "packages/session-ui/package.json").read_text())["version"]
         tags = set(re.findall(r"v\d+\.\d+\.\d+", (release.REPO / "README.md").read_text(encoding="utf-8")))
         self.assertEqual(tags, {f"v{number}"})
+        self.assertIn(f"/v{number}/session_workflow-{number}-py3-none-any.whl", (release.REPO / "README.md").read_text(encoding="utf-8"))
 
     def test_missing_dist_names_the_build_command(self):
         with tempfile.TemporaryDirectory() as tmp:
