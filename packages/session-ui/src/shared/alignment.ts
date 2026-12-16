@@ -5,7 +5,7 @@
  * other shared parsers); it never throws.
  */
 import { parseDesignDoc, STEP_FILE, type StepFiles } from "./design.js";
-import { driftCheck, HEADER_WORDS, planSize, STEP_WORDS, type DriftInput, type DriftIssue, type PlanSize } from "./drift.js";
+import { driftCheck, HEADER_WORDS, planSize, STEP_WORDS, TASK_WORDS, type DriftInput, type DriftIssue, type PlanSize } from "./drift.js";
 import { parsePlan, type Step } from "./plan.js";
 import { citingSteps, coverage, parseRequirements } from "./requirements.js";
 
@@ -154,6 +154,14 @@ function fromDrift(x: DriftIssue, session: string, stepFile = STEP_FILE): AlignI
         : x.kind === "task-focus" ? "Keep one task [~] in the step in focus; set the others back to [ ]."
         : "Finish the open tasks and tick them, or drop them with [-]; a done step has none open.";
       return { ...base, severity, owner: "session-plan", fix, prompt: `Use session-plan on session ${session}: ${x.message} (${at}). ${fix} Ask me when it is not clear which.` };
+    }
+    case "task-missing": {
+      const who = x.step ?? `the step at ${at}`;
+      return {
+        ...base, severity: "warn", owner: "session-plan",
+        fix: 'Split the step into tasks, one behavior each: "  - [ ] 2.1 …" under Step 2. One small change only? Add "no tasks: <why>" to its line.',
+        prompt: `Use session-plan on session ${session}: ${who} (${at}) is open and has no tasks. Read its design and the code it touches, propose its numbered tasks (one behavior with its own tests each, at most ${TASK_WORDS} words), and write them into Plan.md after I approve. If it is only one or two small changes, propose "no tasks: <why>" on the step line instead.`,
+      };
     }
     case "task-size":
       return {

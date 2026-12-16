@@ -20,7 +20,7 @@ export const LEGACY_JOURNAL_TYPES = ["design", "debt", "paid", "lesson", "quiz",
 export type DriftKind =
   | "journal-time" | "journal-type" | "journal-shape" | "untyped-step" | "old-type" | "focus-count" | "design-status" | "mode" | "legacy"
   | "step-size" | "header-size" | "plan-section" | "design-link" | "phase-finished" | "design-missing"
-  | "task-number" | "task-focus" | "task-open" | "task-size"
+  | "task-number" | "task-focus" | "task-open" | "task-size" | "task-missing"
   | "step-file-both" | "step-file-old-name" | "implementation-code";
 
 /** Plan shape limits (Kiro-shaped sessions): a step's words, and the header's words before the first `## `. */
@@ -141,6 +141,22 @@ export function journalDrift(text: string | undefined, today = localDate()): Dri
 /** Journal.md entries of type `decision` (any stamp shape). */
 export function countDecisions(text: string | undefined): number {
   return lines(text).filter((l) => /^[-*]\s+/.test(l) && TYPE.exec(l.replace(/^[-*]\s+/, ""))?.[1].toLowerCase() === "decision").length;
+}
+
+/**
+ * An open build step nobody split: no task left that counts, and no "no tasks: <why>" on its line (a step of one
+ * or two small changes). A checkbox under it without a number is not a task: nothing can tick it or commit by it.
+ */
+function lacksTasks(s: Step): boolean {
+  return s.phase !== null && s.type === "build" && (s.marker === "todo" || s.marker === "focus")
+    && !s.tasks.some((t) => t.marker !== "dropped") && !/\bno tasks\b/i.test(s.text);
+}
+
+/** Open build steps without tasks (warnings), one per step. */
+export function splitDrift(plan: string | undefined): DriftIssue[] {
+  return allSteps(parsePlan(String(plan ?? ""))).filter(lacksTasks).map((s) => ({
+    kind: "task-missing", file: "Plan.md", line: s.line, warn: true, step: stepName(s), message: `${stepName(s)} is an open [build] step with no numbered tasks`,
+  }));
 }
 
 /** A step's tasks: numbered under their step and once each, one in progress, and none open on a done step. */
@@ -409,6 +425,7 @@ export function driftCheck(input: DriftInput): DriftIssue[] {
     ...journalDrift(input.journal, input.today),
     ...planDrift(input.plan),
     ...shapeDrift(input.plan, input.readFile),
+    ...splitDrift(input.plan),
     ...markerDrift(input.plan, input.design, file),
     ...stepFileDrift(input.stepFiles),
     ...designDrift(input.design, file),

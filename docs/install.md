@@ -33,15 +33,15 @@ attaches it to the tag's GitHub Release, beside the wheel: `session-workflow-<ve
 tools, `install.py` and a built dashboard. Download it from the Releases page, then:
 
 ```bash
-unzip session-workflow-v1.1.1.zip && cd session-workflow-v1.1.1
+unzip session-workflow-v1.1.2.zip && cd session-workflow-v1.1.2
 python3 scripts/install.py --dry-run          # same options as above
 python3 scripts/install.py                    # the dashboard too: it is already built (Node 20+)
 ```
 
-To make a release, set the version in `packages/session-ui/package.json` and the README (a test compares them), then push a tag: `git tag v1.1.1 && git push origin v1.1.1`. The repo's Actions need
+To make a release, set the version in `packages/session-ui/package.json` and the README (a test compares them), then push a tag: `git tag v1.1.2 && git push origin v1.1.2`. The repo's Actions need
 write permission (Settings, Actions, General, Workflow permissions) to create the release. To build
 the same zip locally: `python3 scripts/release.py` (after `npm run build` in `packages/session-ui`);
-it writes `dist/session-workflow-<version>.zip` (and, with `--version v1.1.1`, the wheel and its lock) and stops if a packed file holds a home path or an
+it writes `dist/session-workflow-<version>.zip` (and, with `--version v1.1.2`, the wheel and its lock) and stops if a packed file holds a home path or an
 email address.
 
 ## What each target does

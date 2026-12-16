@@ -82,7 +82,7 @@ export function alignSessionPrompt(session: string, issues: { kind: string }[]):
   const rename = has("step-file-old-name", "step-file-both")
     ? `Rename the step-design pair Design.md/DesignDone.md to Implementation.md/ImplementationDone.md: plain moves inside the session folder, content unchanged${has("step-file-both") ? " (both pairs exist: say how the old pair merges)" : ""}; then fix this session's link lines in .claude/CLAUDE.md.`
     : "Rename the step-design pair: nothing to rename (the session already uses Implementation.md).";
-  const marks = ["plan-marker", "untyped-step", "old-type", "focus-count", "task-number", "task-focus", "task-open", "phase-finished", "phase-duplicate"].map((k) => [k, count(k)] as const).filter(([, n]) => n);
+  const marks = ["plan-marker", "untyped-step", "old-type", "focus-count", "task-number", "task-focus", "task-open", "task-missing", "phase-finished", "phase-duplicate"].map((k) => [k, count(k)] as const).filter(([, n]) => n);
   const shape = ["step-size", "task-size", "header-size", "plan-section", "design-link"].map((k) => [k, count(k)] as const).filter(([, n]) => n);
   const list = (xs: (readonly [string, number])[]) => xs.map(([k, n]) => `${n} ${k}`).join(", ");
   return [

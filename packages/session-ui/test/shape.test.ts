@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { runCheck } from "../src/check.js";
 import { alignmentCheck, needsSlim } from "../src/shared/alignment.js";
-import { countable, driftCheck, formatDrift, journalDrift, planSize, shapeDrift, wordCount, warnings } from "../src/shared/drift.js";
+import { countable, driftCheck, formatDrift, journalDrift, planSize, shapeDrift, splitDrift, wordCount, warnings } from "../src/shared/drift.js";
 import { parsePlan } from "../src/shared/plan.js";
 import { githubSlug, headingSlugs } from "../src/shared/slug.js";
 import { makeRoot } from "./helpers.js";
@@ -94,6 +94,26 @@ describe("shape checks", () => {
   });
 });
 
+describe("open build steps without tasks", () => {
+  const at = (plan: string) => splitDrift(plan).map((x) => x.line);
+  it("flags an open build step nobody split, and says which", () => {
+    const plan = "# Plan\n\n## Phase 1 — A\n- [ ] Step 1 [build]: a\n- [~] Step 2 [build]: b\n- [ ] Step 3 [build]: c\n  - [ ] 3.1 one behavior\n";
+    expect(at(plan)).toEqual([4, 5]);
+    expect(splitDrift(plan)[0]).toMatchObject({ kind: "task-missing", warn: true, step: "Phase 1 / Step 1" });
+  });
+  it("leaves closed, quick and spike steps, and a step that says why it has none", () => {
+    expect(at("## Phase 1 — A\n- [x] Step 1 [build]: a\n- [-] Step 2 [build]: b\n- [ ] Step 3 [quick]: c\n- [ ] Step 4 [spike]: d\n- [ ] Step 5 [build]: e. No tasks: one line in one file\n")).toEqual([]);
+  });
+  it("does not count a checkbox without a number, or dropped tasks only", () => {
+    expect(at("## Phase 1 — A\n- [ ] Step 1 [build]: a\n  - [ ] write it\n- [ ] Step 2 [build]: b\n  - [-] 2.1 gone\n")).toEqual([2, 4]);
+  });
+  it("comes with a prompt that has session-plan propose the tasks", () => {
+    const x = alignmentCheck({ session: "demo", plan: "## Phase 1 — A\n- [ ] Step 1 [build]: a\n", readFile: () => undefined }).find((i) => i.kind === "task-missing")!;
+    expect(x).toMatchObject({ severity: "warn", owner: "session-plan" });
+    expect(x.prompt).toContain("Phase 1 / Step 1 (Plan.md:2) is open and has no tasks");
+  });
+});
+
 describe("decision journal type and warnings vs. exit code", () => {
   it("accepts decision lines", () => {
     expect(journalDrift("- [2026-12-01 10:00] decision: (user) division prefix on every key\n")).toEqual([]);
@@ -103,8 +123,8 @@ describe("decision journal type and warnings vs. exit code", () => {
     const plan = `# Plan — demo\n\n## Phase 1 — Start\n\n- [ ] Step 1 [build]: ${words(90)}\n\n## Notes\nx\n`;
     const r = driftCheck({ plan });
     expect(countable(r)).toEqual([]);
-    expect(kinds(warnings(r))).toEqual(["step-size", "plan-section"]);
-    expect(formatDrift("demo", r)).toContain("no mechanical drift found\nwarnings (2");
+    expect(kinds(warnings(r))).toEqual(["step-size", "plan-section", "task-missing"]);
+    expect(formatDrift("demo", r)).toContain("no mechanical drift found\nwarnings (3");
     const { root } = makeRoot({ "Plan.md": plan });
     expect(runCheck(["--drift", "--session", "demo", "--root", root]).code).toBe(0);
     const strict = runCheck(["--drift", "--strict", "--session", "demo", "--root", root]);

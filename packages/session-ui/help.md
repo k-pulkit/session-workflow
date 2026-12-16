@@ -197,7 +197,7 @@ Review and code understanding live in cognitune, not here. Each finished step on
 
 ## Alignment page
 
-The session-flow checks for one session or all of them: plan size, shape issues, broken `design:` links, and prompts that hand the fix to the right skill.
+The session-flow checks for one session or all of them: plan size, shape issues, open build steps nobody split into tasks, broken `design:` links, and prompts that hand the fix to the right skill.
 
 **Try this**
 

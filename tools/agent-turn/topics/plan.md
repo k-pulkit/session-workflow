@@ -7,7 +7,7 @@ Goal: a `Plan.md` the user shaped, small enough to read in a minute.
 3. More than 2 phases: offer once to write acceptance criteria first (topic `requirements`).
 4. Draft `drafts/Plan.draft.md` in the shape below. Ask two things once, as `[DECIDE]` lines in it: the mode, and guides (both below). Skip what the user already said.
 5. Look for vague words, conflicts and missing edge cases (topic `requirements`, "The analyze pass"); one `[DECIDE]` each.
-6. Loop until the user approves. Then write `Plan.md` and the `plan` journal line. In `pair`, also one `why` card per step.
+6. Loop until the user approves. Then write `Plan.md` and the `plan` journal line, run `session-ui check --session <name> --drift` and fix what it reports (`task-missing`: a step you did not split). In `pair`, also one `why` card per step.
 
 ## Shape
 
@@ -31,7 +31,7 @@ Goal: a `Plan.md` the user shaped, small enough to read in a minute.
 ```
 
 - **Phase**: something the user could try or ship. **Step**: one reviewable piece; the user reviews it once, as a whole. **Task**: one behavior with its own tests (and, in `batch`, its own commit), one line of at most 25 words, numbered `<step>.<n>`.
-- Each task must be safe alone: a refusal goes in the task it protects, not in a later one. A step of one or two small changes needs no tasks. There is no size limit: cut by meaning, not by lines. The user may ask for a smaller cut or a subset at any time.
+- Each task must be safe alone: a refusal goes in the task it protects, not in a later one. Every open `[build]` step has tasks; one that is only one or two small changes says `no tasks: <why>` on its line instead. There is no size limit: cut by meaning, not by lines. The user may ask for a smaller cut or a subset at any time.
 - Step line: about 60 words at most: what, the type with its reason, `covers:` ids, a `design:` link. How it works goes in `design/`, dated choices in a `decision` journal line.
 - Types: no behavior change at any size → `quick`; config or docs, about 30 minutes → `quick`; the right steps are not known → one `spike` with a question and a time box, and plan only to its end; otherwise `build`.
 - Header: goal, repos, mode, guides, nothing else. Rules and open questions go to `Session.md`.
