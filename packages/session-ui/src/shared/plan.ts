@@ -136,7 +136,7 @@ const TYPE_ALIASES: Record<string, StepType> = {
 
 const CHECKBOX = /^(\s*)[-*+]\s+\[([ xX~-])\](\*)?(?:\s+|$)(.*)$/;
 // A numbered sub-task's text: "1.2 done and fail check the token" ("2a.1 ..." under Step 2a).
-const TASK = /^(?:\*\*)?(\d+[a-z]?\.\d+)(?:\*\*)?[:.]?\s+(.*)$/i;
+const TASK = /^(?:\*\*)?(\d+(?:[a-z]\d*)?\.\d+)(?:\*\*)?[:.]?\s+(.*)$/i;
 const HEADING = /^(#{1,6})\s+(.*?)\s*#*\s*$/;
 const PHASE_HEAD = /^(?:\*\*)?(?:\d{4}-\d\d-\d\d\s*[—–-]+\s*)?Phase\s+(\d+)\b(?:\*\*)?\s*(.*)$/i;
 const LIST_ITEM = /^\s*([-*+]|\d+[.)])\s/;
@@ -220,7 +220,7 @@ export function parseStepText(raw: string): Pick<Step, "step" | "repo" | "type" 
   let s = plain(raw);
   const out: ReturnType<typeof parseStepText> = { step: null, title: "", covers: [] };
 
-  const head = /^Step\s+(\d+[a-z]?)\b\s*/i.exec(s);
+  const head = /^Step\s+(\d+(?:[a-z]\d*)?)\b\s*/i.exec(s);
   if (head) {
     out.step = head[1].toLowerCase();
     s = s.slice(head[0].length);
@@ -275,7 +275,7 @@ export function parseStepText(raw: string): Pick<Step, "step" | "repo" | "type" 
 export function parseDesign(text: string): DesignInfo | undefined {
   const lines = String(text ?? "").replace(/\r/g, "").split("\n");
   for (let i = 0; i < lines.length; i++) {
-    const m = /^#{2,3}\s+(?:\d{4}-\d\d-\d\d\s*[—–-]+\s*)?Phase\s+(\d+)\s*\/\s*Step\s+(\d+[a-z]?)\b(.*)$/i.exec(lines[i]);
+    const m = /^#{2,3}\s+(?:\d{4}-\d\d-\d\d\s*[—–-]+\s*)?Phase\s+(\d+)\s*\/\s*Step\s+(\d+(?:[a-z]\d*)?)\b(.*)$/i.exec(lines[i]);
     if (!m) continue;
     const info: DesignInfo = { phase: Number(m[1]), step: m[2].toLowerCase(), heading: lines[i].replace(/^#+\s+/, "").trim(), line: i + 1 };
     const tag = TYPE_TAG.exec(m[3]);

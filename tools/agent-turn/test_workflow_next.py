@@ -682,6 +682,8 @@ class TaskParsing(unittest.TestCase):
             (Path(d) / "Plan.md").write_text(plan, encoding="utf-8")
             self.assertEqual(open_tasks(Path(d), "P1/S1"), ["1.2"])
             self.assertEqual(open_tasks(Path(d), "P2/S1"), ["1.3"])
+            (Path(d) / "Plan.md").write_text("## Phase 1 — A\n- [~] Step 2a1 [build]: a\n  - [ ] 2a1.1 x\n", encoding="utf-8")
+            self.assertEqual(open_tasks(Path(d), "P1/S2a1"), ["2a1.1"])
 
 
 if __name__ == "__main__":

@@ -1,22 +1,34 @@
 import clsx from "clsx";
+import { useState } from "react";
 import { type Step, taskProgress } from "@shared/plan";
 import { Inline } from "./Markdown";
 
 const MARK: Record<Step["marker"], string> = { done: "✓", focus: "●", dropped: "–", todo: "○" };
 const WORD: Record<Step["marker"], string> = { done: "done", focus: "in progress", dropped: "dropped", todo: "to do" };
 
-/** A step's numbered tasks as one line each: marker, number, text. Nothing when the step has none. */
+/** Marker, number, text: the plan rail's steps use the same columns, so their text lines up with the tasks'. */
+export const STEP_COLS = "grid grid-cols-[0.75rem_2.4rem_minmax(0,1fr)] gap-x-1.5";
+
+function Task({ t }: { t: Step["tasks"][number] }) {
+  const [open, setOpen] = useState(false);
+  const whole = open || t.marker === "focus";
+  return (
+    <li data-task={t.id} data-marker={t.marker}>
+      <button type="button" className={clsx(STEP_COLS, "w-full rounded py-1 text-left hover:bg-ink/5")} title={whole ? undefined : t.text} aria-expanded={whole} onClick={() => setOpen(!open)}>
+        <span role="img" aria-label={WORD[t.marker]} className={clsx("text-center", t.marker === "focus" ? "text-accent" : t.marker === "done" ? "text-good" : "text-muted")}>{MARK[t.marker]}</span>
+        <span className="tabular-nums text-muted">{t.id}</span>
+        <span className={clsx("min-w-0 break-words", !whole && "line-clamp-2", t.marker === "focus" ? "font-medium text-ink" : t.marker === "todo" ? "text-ink" : "text-muted", t.marker === "dropped" && "line-through")}><Inline>{t.text}</Inline></span>
+      </button>
+    </li>
+  );
+}
+
+/** A step's numbered tasks: two lines each, the whole text on a click and for the one in progress. Nothing when the step has none. */
 export function TaskList({ step, className }: { step: Pick<Step, "tasks">; className?: string }) {
   if (!step.tasks.length) return null;
   return (
-    <ul className={clsx("space-y-0.5", className)} aria-label="Tasks" data-tasks>
-      {step.tasks.map((t) => (
-        <li key={t.line} className="flex gap-1.5" data-task={t.id} data-marker={t.marker}>
-          <span role="img" aria-label={WORD[t.marker]} className={clsx("w-3 shrink-0 text-center", t.marker === "focus" ? "text-accent" : t.marker === "done" ? "text-good" : "text-muted")}>{MARK[t.marker]}</span>
-          <span className="shrink-0 tabular-nums text-muted">{t.id}</span>
-          <span className={clsx("min-w-0 break-words", t.marker === "focus" ? "font-semibold text-ink" : t.marker === "todo" ? "text-ink" : "text-muted", t.marker === "dropped" && "line-through")}><Inline>{t.text}</Inline></span>
-        </li>
-      ))}
+    <ul className={className} aria-label="Tasks" data-tasks>
+      {step.tasks.map((t) => <Task key={t.line} t={t} />)}
     </ul>
   );
 }

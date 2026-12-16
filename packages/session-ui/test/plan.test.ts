@@ -162,6 +162,12 @@ describe("parsePlan", () => {
     expect(m.phases[0].steps[0].notes).toEqual(["\t- sub note"]);
   });
 
+  it("reads Step 2a1-style numbers, their tasks and their step design", () => {
+    const m = parsePlan("## Phase 4 — State\n- [x] Step 2a1 [build]: config\n- [~] Step 2a12 (infra) [quick]: slots\n  - [ ] 2a12.1 one\n");
+    expect(allSteps(m).map((s) => [s.step, s.title, s.type, s.tasks.map((t) => t.id)])).toEqual([["2a1", "config", "build", []], ["2a12", "slots", "quick", ["2a12.1"]]]);
+    expect(parseDesign("## Phase 4 / Step 2a1 [build] — config\nStatus: SPEC\n")).toMatchObject({ phase: 4, step: "2a1" });
+  });
+
   it("reads Step 2a-style numbers and a phase heading at ### level", () => {
     const m = parsePlan("### Phase 4 — Central state\n- [ ] Step 2a [build]: config from S3\n- [ ] Step 2b [build]: slots\n");
     expect(allSteps(m).map((s) => [s.phase, s.step])).toEqual([[4, "2a"], [4, "2b"]]);

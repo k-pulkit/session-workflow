@@ -562,7 +562,7 @@ def _tasks(session_dir, focus):
     for line in block.splitlines():
         if re.match(r"^\s*- \[.\]\*?\s+(?:\*\*)?Step\s+\w", line):
             inside = bool(re.match(rf"^\s*- \[.\]\*?\s+(?:\*\*)?Step\s+{re.escape(step_no)}\b", line, re.I))
-        m = inside and re.match(r"^\s+[-*+]\s+\[([ ~xX-])\]\s+(?:\*\*)?(\d+[a-z]?\.\d+)(?:\*\*)?[:.]?\s", line, re.I)
+        m = inside and re.match(r"^\s+[-*+]\s+\[([ ~xX-])\]\s+(?:\*\*)?(\d+(?:[a-z]\d*)?\.\d+)(?:\*\*)?[:.]?\s", line, re.I)
         if m:
             out.append((m.group(2), m.group(1)))
     return out

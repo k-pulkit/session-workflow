@@ -93,7 +93,7 @@ const TYPE_TAG = /\[\s*(build\s*\+\s*hole|build|quick|spike|learn|ship)\s*\]/i;
 const TYPE_MAP: Record<string, StepType> = { "build+hole": "build+hole", build: "build", quick: "quick", spike: "spike", learn: "build+hole", ship: "build" };
 const DATE_HEAD = /^(\d{4}-\d\d-\d\d)\s*[—–-]+\s*/;
 // The step part may name more steps: "Step 1 + Step 2", "Steps 1–3", "Step 1 and 2". Only the first is kept.
-const STEP_HEAD = /^Phase\s+(\d+)\s*[/,]\s*Steps?\s+(\d+[a-z]?)\b(?:\s*(?:[–+-]|and|to)\s*(?:Steps?\s+)?\d+[a-z]?\b)*/i;
+const STEP_HEAD = /^Phase\s+(\d+)\s*[/,]\s*Steps?\s+(\d+(?:[a-z]\d*)?)\b(?:\s*(?:[–+-]|and|to)\s*(?:Steps?\s+)?\d+(?:[a-z]\d*)?\b)*/i;
 const HEADING = /^(#{1,6})\s+(.*?)\s*#*\s*$/;
 const ITEM = /^\s*(\d+)[.)]\s+(.*)$/;
 const BULLET = /^\s*(?:[-*+]|\d+[.)])\s+(.*)$/;

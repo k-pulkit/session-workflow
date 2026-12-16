@@ -1,5 +1,5 @@
 // Generated from packages/session-ui/src/shared/plan.ts by `npm run build:mod`. Do not edit.
-// plan.ts sha256: a934500f916d19296075e1d2e31241a92178da6959a6fa1f694dfe9759778740
+// plan.ts sha256: e4779fc0feb8fa9c0e7bc5f825e4c79b4d08824b88f7b023df67d3dbcb85aacd
 
 // src/shared/plan.ts
 var MODES = ["pair", "batch", "loop"];
@@ -14,7 +14,7 @@ var TYPE_ALIASES = {
   ship: "build"
 };
 var CHECKBOX = /^(\s*)[-*+]\s+\[([ xX~-])\](\*)?(?:\s+|$)(.*)$/;
-var TASK = /^(?:\*\*)?(\d+[a-z]?\.\d+)(?:\*\*)?[:.]?\s+(.*)$/i;
+var TASK = /^(?:\*\*)?(\d+(?:[a-z]\d*)?\.\d+)(?:\*\*)?[:.]?\s+(.*)$/i;
 var HEADING = /^(#{1,6})\s+(.*?)\s*#*\s*$/;
 var PHASE_HEAD = /^(?:\*\*)?(?:\d{4}-\d\d-\d\d\s*[—–-]+\s*)?Phase\s+(\d+)\b(?:\*\*)?\s*(.*)$/i;
 var LIST_ITEM = /^\s*([-*+]|\d+[.)])\s/;
@@ -69,7 +69,7 @@ function trimSep(s) {
 function parseStepText(raw) {
   let s = plain(raw);
   const out = { step: null, title: "", covers: [] };
-  const head = /^Step\s+(\d+[a-z]?)\b\s*/i.exec(s);
+  const head = /^Step\s+(\d+(?:[a-z]\d*)?)\b\s*/i.exec(s);
   if (head) {
     out.step = head[1].toLowerCase();
     s = s.slice(head[0].length);
@@ -116,7 +116,7 @@ function parseStepText(raw) {
 function parseDesign(text) {
   const lines = String(text ?? "").replace(/\r/g, "").split("\n");
   for (let i = 0; i < lines.length; i++) {
-    const m = /^#{2,3}\s+(?:\d{4}-\d\d-\d\d\s*[—–-]+\s*)?Phase\s+(\d+)\s*\/\s*Step\s+(\d+[a-z]?)\b(.*)$/i.exec(lines[i]);
+    const m = /^#{2,3}\s+(?:\d{4}-\d\d-\d\d\s*[—–-]+\s*)?Phase\s+(\d+)\s*\/\s*Step\s+(\d+(?:[a-z]\d*)?)\b(.*)$/i.exec(lines[i]);
     if (!m) continue;
     const info = { phase: Number(m[1]), step: m[2].toLowerCase(), heading: lines[i].replace(/^#+\s+/, "").trim(), line: i + 1 };
     const tag = TYPE_TAG.exec(m[3]);

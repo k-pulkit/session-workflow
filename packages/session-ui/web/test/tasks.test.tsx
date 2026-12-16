@@ -17,6 +17,18 @@ it("lists a step's tasks with their marker, and counts the done ones", async () 
   expect(m.el.querySelectorAll("[data-tasks]")).toHaveLength(1);
 });
 
+it("cuts a long task to two lines and opens it on a click; the one in progress is always whole", async () => {
+  const { mount, stubBrowser } = await import("./dom");
+  const { act } = await import("react");
+  stubBrowser();
+  const [one] = allSteps(parsePlan("## Phase 1 — Q\n- [~] Step 1 [build]: a\n  - [ ] 1.1 long\n  - [~] 1.2 now\n"));
+  const m = await mount(<MemoryRouter><TaskList step={one} /></MemoryRouter>);
+  const cut = () => [...m.el.querySelectorAll("[data-task]")].map((x) => !!x.querySelector(".line-clamp-2"));
+  expect(cut()).toEqual([true, false]);
+  await act(async () => m.el.querySelector<HTMLElement>("[data-task] button")!.click());
+  expect(cut()).toEqual([false, false]);
+});
+
 it("draws the tasks under the step's row in Plan.md, outside its title and reason", async () => {
   const { mount, stubBrowser } = await import("./dom");
   stubBrowser();

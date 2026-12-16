@@ -1,5 +1,5 @@
 // Generated from packages/session-ui/src/shared/plan.ts by `npm run build:mod`. Do not edit.
-// plan.ts sha256: a934500f916d19296075e1d2e31241a92178da6959a6fa1f694dfe9759778740
+// plan.ts sha256: e4779fc0feb8fa9c0e7bc5f825e4c79b4d08824b88f7b023df67d3dbcb85aacd
 /**
  * Plan.md parser. Pure and dependency-free: the server, the web app, a future CLI subcommand and a
  * Claude Code mod all import it. Real Plan.md files are hand-edited and messy (long lines, bold,
