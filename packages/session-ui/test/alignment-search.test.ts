@@ -12,7 +12,7 @@ describe("alignmentCheck", () => {
   it("a clean session has only the missing-mode info", () => {
     const out = alignmentCheck({
       session: "s",
-      plan: "# P\n\n## Phase 1 — a\n\n- [ ] Step 1 [build]: x\n  - [ ] 1.1 y\n",
+      plan: "# P\n\n## Phase 1 — a\n\n- [ ] Step 1 [build]: x\n  - [ ] 1.1 (agent) y\n",
       journal: "# J\n\n- [2026-01-01 10:00] plan: ok\n",
       design: "# Design\n\n_Empty — pick a step._\n",
     });
@@ -49,7 +49,7 @@ describe("alignmentCheck", () => {
   it("reports unknown ids as errors and a missing Status line", () => {
     const out = alignmentCheck({
       session: "s",
-      plan: "# P\n**Pace:** full\n\n## Phase 1 — a\n\n- [~] Step 1 [build]: x — covers: R1.1, R7\n  - [ ] 1.1 y\n",
+      plan: "# P\n**Pace:** full\n\n## Phase 1 — a\n\n- [~] Step 1 [build]: x — covers: R1.1, R7\n  - [ ] 1.1 (agent) y\n",
       design: "# D\n\n## Phase 1 / Step 1 [build] — x\n\n### SPEC\n1. q → a\n",
       requirements: "# R\n\n## R1 — a\n- R1.1 WHEN a THE SYSTEM SHALL b\n",
     });
@@ -60,7 +60,7 @@ describe("alignmentCheck", () => {
   it("flags a Status that is not in the standard form", () => {
     const out = alignmentCheck({
       session: "s",
-      plan: "# P\n**Pace:** full\n\n## Phase 1 — a\n\n- [~] Step 1 [build]: x\n  - [ ] 1.1 y\n",
+      plan: "# P\n**Pace:** full\n\n## Phase 1 — a\n\n- [~] Step 1 [build]: x\n  - [ ] 1.1 (agent) y\n",
       design: "# D\n\n## Phase 1 / Step 1 [build] — x\nStatus: halfway\n\n### SPEC\n1. q → a\n",
     });
     expect(kinds(out)).toEqual(["design-status-unknown"]);

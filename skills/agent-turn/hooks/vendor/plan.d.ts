@@ -1,5 +1,5 @@
 // Generated from packages/session-ui/src/shared/plan.ts by `npm run build:mod`. Do not edit.
-// plan.ts sha256: e4779fc0feb8fa9c0e7bc5f825e4c79b4d08824b88f7b023df67d3dbcb85aacd
+// plan.ts sha256: e9950c8c1f5e97da31dcf46406efe72fb055f5870dd39b979dee654b5b7d439e
 /**
  * Plan.md parser. Pure and dependency-free: the server, the web app, a future CLI subcommand and a
  * Claude Code mod all import it. Real Plan.md files are hand-edited and messy (long lines, bold,
@@ -55,8 +55,10 @@ export interface Task {
     marker: Marker;
     /** "1.2": the step's number, a dot, the task's own number. */
     id: string;
-    /** The task's text without its number, continuation lines joined with spaces. */
+    /** The task's text without its number and its mark, continuation lines joined with spaces. */
     text: string;
+    /** Who writes it in mode `pair`: `1.1 (pair) …` the user says each move, `1.1 (agent) …` the agent builds it. */
+    who?: "pair" | "agent";
     /** 1-based line of the checkbox. */
     line: number;
 }

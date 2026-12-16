@@ -86,7 +86,7 @@ Input or failure → what happens.
 Input → expected, naming the criterion when there is one.
 ```
 
-- One `### Code` bullet per item, the mark `(pair)` or `(agent)` right after the symbol (the tools count these). `pair` is real logic the user will say move by move: give its signature and contract, never its body. One `(pair)` bullet per function or handler, never one for two: the tools count bullets as open items, and each "item done" closes one. Outside mode `pair`, mark all `agent`.
+- One `### Code` bullet per item, the mark `(pair)` or `(agent)` right after the symbol (the tools count these). `pair` is real logic the user will say move by move: give its signature and contract, never its body. One `(pair)` bullet per function or handler, never one for two: the tools count bullets as open items, and each "item done" closes one. Outside mode `pair`, mark all `agent`. A task marked in Plan.md decides it: a `(pair)` task has at least one `(pair)` item, an `(agent)` task has none. You think a mark is wrong: ask, never switch it yourself.
 - Existing code is cited as `path:line`; paths are relative to `Repo:` (`.` in a single-repo session).
 - About 120 lines at most; cut words, not the step. A step with tasks: group `### Code` and `### Tests` by task number.
 

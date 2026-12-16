@@ -24,7 +24,7 @@ No such tool in this agent: run `python3 <agent-turn>/agent_turn.py plan "<item>
 
 ## The shape
 
-**Phase** (something to try or ship) → **step** (one review) → **tasks** (one behavior and its tests, in `batch` one commit; a small step says `no tasks: <why>`).
+**Phase** (something to try or ship) → **step** (one review) → **tasks** (one behavior and its tests, in `batch` one commit; a small step says `no tasks: <why>`; in `pair` each open task says `(pair)` or `(agent)`).
 
 A `build` step goes SPEC → BUILD → REVIEW → CLOSE. `quick` (no behavior change, or config and docs) and `spike` (a question to answer) skip SPEC and REVIEW. One step is in progress at a time.
 

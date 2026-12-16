@@ -163,6 +163,12 @@ function fromDrift(x: DriftIssue, session: string, stepFile = STEP_FILE): AlignI
         prompt: `Use session-plan on session ${session}: ${who} (${at}) is open and has no tasks. Read its design and the code it touches, propose its numbered tasks (one behavior with its own tests each, at most ${TASK_WORDS} words), and write them into Plan.md after I approve. If it is only one or two small changes, propose "no tasks: <why>" on the step line instead.`,
       };
     }
+    case "task-who":
+      return {
+        ...base, severity: "warn", owner: "session-plan",
+        fix: 'Say who writes each open task, right after its number: "2.1 (pair) …" you say each move, "2.2 (agent) …" the agent builds it.',
+        prompt: `Use session-plan on session ${session}: ${x.message} (${at}). Propose (pair) or (agent) for each, with a few words on why: pair for real logic I should write move by move, agent for wiring, config and plumbing. Show me the list, let me switch any, then write the marks into Plan.md right after the task numbers. Change nothing else.`,
+      };
     case "task-size":
       return {
         ...base, severity: "warn", owner: "session-plan",

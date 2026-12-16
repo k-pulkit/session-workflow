@@ -25,7 +25,7 @@ Each session is a folder under `.claude/sessions/<name>/`:
 
 | File | Holds |
 |---|---|
-| `Plan.md` | A short header (goal, repos, `**Mode:**`), then phases of short typed steps (`build`, `quick`, `spike`), with tasks under a bigger one, and markers: `[ ]` to do, `[~]` in focus (at most one), `[x]` done, `[-]` dropped. A step links its design with `design:`. Finished phases move to `PlanDone.md`. |
+| `Plan.md` | A short header (goal, repos, `**Mode:**`), then phases of short typed steps (`build`, `quick`, `spike`), with tasks under a bigger one (in `pair`, each says `(pair)` or `(agent)`), and markers: `[ ]` to do, `[~]` in focus (at most one), `[x]` done, `[-]` dropped. A step links its design with `design:`. Finished phases move to `PlanDone.md`. |
 | `Requirements.md` | Optional: EARS acceptance criteria (`WHEN ... THE SYSTEM SHALL ...`, ids `R1.1`). Steps cite them with `covers: R1.1`. |
 | `design/<topic>.md` | The feature design: how the feature works now, one file per topic. |
 | `design/decisions.md` | Modes `batch` and `loop`: per phase, the choices you would notice, each with an example of both outcomes and the agent's pick. |

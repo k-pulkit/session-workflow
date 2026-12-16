@@ -27,7 +27,7 @@ Build what `### Code` and `### Tests` say, nothing more. The design is the appro
 - A test fails (not a test that only waits on an open `pair` stub): `fail` → session-debug.
 - Tests pass: reread the whole diff as a reviewer (edge cases, missed callers, tests that assert the wrong thing), write what you found under `### BUILD notes`, then `done`.
 
-- A step with tasks: build them in order and tick each one in Plan.md when the user closes it.
+- A step with tasks: in order. An `(agent)` task: build it and tick it. A `(pair)` task: the user says its moves; tick it when the user closes it.
 
 `quick` and `spike` steps, in every mode: topic `quick`.
 

@@ -3,8 +3,8 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { runCheck } from "../src/check.js";
 import { alignmentCheck, needsSlim } from "../src/shared/alignment.js";
-import { countable, driftCheck, formatDrift, journalDrift, planSize, shapeDrift, splitDrift, wordCount, warnings } from "../src/shared/drift.js";
-import { parsePlan } from "../src/shared/plan.js";
+import { countable, driftCheck, formatDrift, journalDrift, planSize, shapeDrift, splitDrift, whoDrift, wordCount, warnings } from "../src/shared/drift.js";
+import { allSteps, parsePlan } from "../src/shared/plan.js";
 import { githubSlug, headingSlugs } from "../src/shared/slug.js";
 import { makeRoot } from "./helpers.js";
 
@@ -111,6 +111,26 @@ describe("open build steps without tasks", () => {
     const x = alignmentCheck({ session: "demo", plan: "## Phase 1 — A\n- [ ] Step 1 [build]: a\n", readFile: () => undefined }).find((i) => i.kind === "task-missing")!;
     expect(x).toMatchObject({ severity: "warn", owner: "session-plan" });
     expect(x.prompt).toContain("Phase 1 / Step 1 (Plan.md:2) is open and has no tasks");
+  });
+});
+
+describe("who writes each open task (mode pair)", () => {
+  const plan = (mode: string) => `# Plan\n\n${mode}## Phase 1 — A\n- [x] Step 1 [build]: a\n  - [x] 1.1 old\n- [~] Step 2 [build]: b\n  - [x] 2.1 done\n  - [-] 2.2 gone\n  - [ ] 2.3 (pair) rule\n  - [~] 2.4 bare\n  - [ ] 2.5 bare (pair) later in the text\n- [ ] Step 3 [build]: c\n  - [ ] 3.1 (agent) wiring\n`;
+  it("names the open tasks without a mark, once per step, and leaves closed tasks and steps", () => {
+    const r = whoDrift(plan("**Mode:** pair\n\n"));
+    expect(r.map((x) => [x.kind, x.line, x.warn, x.message])).toEqual([["task-who", 12, true, "Phase 1 / Step 2: open tasks 2.4, 2.5 do not say (pair) or (agent)"]]);
+  });
+  it("runs with no Mode line (pair), and not in batch or loop", () => {
+    expect([whoDrift(plan("")).length, whoDrift(plan("**Mode:** batch\n\n")).length, whoDrift(plan("**Mode:** loop\n\n")).length]).toEqual([1, 0, 0]);
+  });
+  it("reads the mark and keeps it out of the text", () => {
+    const t = allSteps(parsePlan("## Phase 1 — A\n- [ ] Step 1 [build]: a\n  - [ ] 1.1 (Pair): rule\n  - [ ] 1.2 (agent, was pair) x\n  - [ ] 1.3 [pair done] y\n  - [ ] 1.4 pair socks\n"))[0].tasks;
+    expect(t.map((x) => [x.who, x.text])).toEqual([["pair", "rule"], ["agent", "x"], ["pair", "y"], [undefined, "pair socks"]]);
+  });
+  it("comes with a prompt that has session-plan propose the marks", () => {
+    const x = alignmentCheck({ session: "demo", plan: plan(""), readFile: () => undefined }).find((i) => i.kind === "task-who")!;
+    expect(x).toMatchObject({ severity: "warn", owner: "session-plan" });
+    expect(x.prompt).toContain("open tasks 2.4, 2.5");
   });
 });
 

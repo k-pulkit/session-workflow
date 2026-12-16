@@ -1,5 +1,5 @@
 // Generated from packages/session-ui/src/shared/plan.ts by `npm run build:mod`. Do not edit.
-// plan.ts sha256: e4779fc0feb8fa9c0e7bc5f825e4c79b4d08824b88f7b023df67d3dbcb85aacd
+// plan.ts sha256: e9950c8c1f5e97da31dcf46406efe72fb055f5870dd39b979dee654b5b7d439e
 
 // src/shared/plan.ts
 var MODES = ["pair", "batch", "loop"];
@@ -15,6 +15,7 @@ var TYPE_ALIASES = {
 };
 var CHECKBOX = /^(\s*)[-*+]\s+\[([ xX~-])\](\*)?(?:\s+|$)(.*)$/;
 var TASK = /^(?:\*\*)?(\d+(?:[a-z]\d*)?\.\d+)(?:\*\*)?[:.]?\s+(.*)$/i;
+var TASK_WHO = /^[(\[`]\s*(pair|agent)\b[^)\]`]*[)\]`]\s*[:—–-]?\s*/i;
 var HEADING = /^(#{1,6})\s+(.*?)\s*#*\s*$/;
 var PHASE_HEAD = /^(?:\*\*)?(?:\d{4}-\d\d-\d\d\s*[—–-]+\s*)?Phase\s+(\d+)\b(?:\*\*)?\s*(.*)$/i;
 var LIST_ITEM = /^\s*([-*+]|\d+[.)])\s/;
@@ -317,7 +318,9 @@ function parsePlan(planText, designText) {
     }
     const tm = cb && step && TASK.exec(cb[4].trim());
     if (cb && step && tm) {
-      task = { marker: MARKERS[cb[2]] ?? "todo", id: tm[1], text: tm[2].trim(), line: i + 1 };
+      const who = TASK_WHO.exec(tm[2]);
+      task = { marker: MARKERS[cb[2]] ?? "todo", id: tm[1], text: tm[2].slice(who?.[0].length ?? 0).trim(), line: i + 1 };
+      if (who) task.who = who[1].toLowerCase();
       taskIndent = indent;
       step.tasks.push(task);
       continue;

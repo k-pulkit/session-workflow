@@ -93,7 +93,7 @@ A stateless rules CLI the agent calls at each transition — `python3 ~/.claude/
 |---|---|
 | SPEC | The step's design questions, `### Code` section (code references, interfaces, test cases, each item `pair` or `agent`) — answered before BUILD starts |
 | Pair item, move | A `pair` item is real logic you build by saying each move in your own words (a branch or small function, or "tests first: ..."); the agent writes only that move. `agent` items are plumbing it builds alone |
-| Task | One behavior inside a step, with its own tests and its own commit (`1.2`). A small step has none. You review the whole step, not each task |
+| Task | One behavior inside a step, with its own tests and its own commit (`1.2`). A small step has none. You review the whole step, not each task. In mode `pair` it says who writes it: `1.2 (pair)` you say each move, `1.2 (agent)` the agent builds it. Say "1.2 pair" to switch one |
 | Decision page | `design/decisions.md`, modes `batch` and `loop`: per phase, the choices you would notice, each with an example of both outcomes and the agent's pick. In `batch` you say "go" on it once |
 | Report | `### Report` in Implementation.md: what you get, the tasks with their commits, how to try it, what to know |
 | Batch | Mode `pair`: a part of the step staged together at REVIEW, one idea each: a 3-line summary, then you read it, ask or change anything, and say "commit" |
@@ -197,7 +197,7 @@ Review and code understanding live in cognitune, not here. Each finished step on
 
 ## Alignment page
 
-The session-flow checks for one session or all of them: plan size, shape issues, open build steps nobody split into tasks, broken `design:` links, and prompts that hand the fix to the right skill.
+The session-flow checks for one session or all of them: plan size, shape issues, open build steps nobody split into tasks, open tasks that do not say `(pair)` or `(agent)` (mode `pair`), broken `design:` links, and prompts that hand the fix to the right skill.
 
 **Try this**
 

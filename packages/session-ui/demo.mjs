@@ -17,21 +17,21 @@ const LANDING = {
 
 - [x] Step 1 [build]: Schedule the 15-minute trigger — why build: wiring with one config choice. covers: R2.1. Outcome 2026-11-18: 3f2a91c, cron in infra config.
 - [~] Step 2 [build]: Per-entity extract with a row-count guard — why build: the guard decides what reaches the warehouse. design: [extract § Row-count guard](design/extract.md#row-count-guard). covers: R2.1, R2.2
-  - [x] 2.1 read one entity and write it to the warehouse
-  - [x] 2.2 one failed entity does not stop the others
-  - [x] 2.3 refuse a load with too few rows
-  - [x] 2.4 fail the run at the end, naming each failed entity
+  - [x] 2.1 (pair) read one entity and write it to the warehouse
+  - [x] 2.2 (agent) one failed entity does not stop the others
+  - [x] 2.3 (pair) refuse a load with too few rows
+  - [x] 2.4 (agent) fail the run at the end, naming each failed entity
 - [ ] Step 3 [build]: Write load metrics to the run table — why build: plain wiring, no new logic. design: [load § Run table](design/load.md#run-table). covers: R2.3
-  - [ ] 3.1 one row per entity: rows, seconds, result
-  - [ ] 3.2 a failed write never fails the load
+  - [ ] 3.1 (agent) one row per entity: rows, seconds, result
+  - [ ] 3.2 (pair) a failed write never fails the load
 - [ ] Step 4 [quick]: Document the run book in README — why quick: docs only, no behaviour change.
 
 ## Phase 3 — Hardening
 
 - [ ] Step 1 [spike]: Try bookmarks instead of the manifest table — why spike: unclear if it removes the manifest.
 - [ ] Step 2 [build]: Quarantine replay command — why build: idempotency rules. design: [load § Replay](design/load.md#replay). covers: R1.2, R3.1
-  - [ ] 2.1 replay one file by name
-  - [ ] 2.2 a second replay of the same file does nothing
+  - [ ] 2.1 (agent) replay one file by name
+  - [ ] 2.2 (pair) a second replay of the same file does nothing
 - [-] Step 3 [build]: Slack alert on failure — why build: wiring. Outcome 2026-11-20: dropped, the team uses the existing pager rule.
 `,
   "PlanDone.md": `# PlanDone — landing-pipeline

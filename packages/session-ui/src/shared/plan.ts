@@ -58,8 +58,10 @@ export interface Task {
   marker: Marker;
   /** "1.2": the step's number, a dot, the task's own number. */
   id: string;
-  /** The task's text without its number, continuation lines joined with spaces. */
+  /** The task's text without its number and its mark, continuation lines joined with spaces. */
   text: string;
+  /** Who writes it in mode `pair`: `1.1 (pair) …` the user says each move, `1.1 (agent) …` the agent builds it. */
+  who?: "pair" | "agent";
   /** 1-based line of the checkbox. */
   line: number;
 }
@@ -137,6 +139,8 @@ const TYPE_ALIASES: Record<string, StepType> = {
 const CHECKBOX = /^(\s*)[-*+]\s+\[([ xX~-])\](\*)?(?:\s+|$)(.*)$/;
 // A numbered sub-task's text: "1.2 done and fail check the token" ("2a.1 ..." under Step 2a).
 const TASK = /^(?:\*\*)?(\d+(?:[a-z]\d*)?\.\d+)(?:\*\*)?[:.]?\s+(.*)$/i;
+/** A task's mark, right after its number: "(pair)", "(agent)", also "(pair, done)" and "(agent, was pair)". */
+const TASK_WHO = /^[(\[`]\s*(pair|agent)\b[^)\]`]*[)\]`]\s*[:—–-]?\s*/i;
 const HEADING = /^(#{1,6})\s+(.*?)\s*#*\s*$/;
 const PHASE_HEAD = /^(?:\*\*)?(?:\d{4}-\d\d-\d\d\s*[—–-]+\s*)?Phase\s+(\d+)\b(?:\*\*)?\s*(.*)$/i;
 const LIST_ITEM = /^\s*([-*+]|\d+[.)])\s/;
@@ -519,7 +523,9 @@ export function parsePlan(planText: string, designText?: string): PlanModel {
 
     const tm = cb && step && TASK.exec(cb[4].trim());
     if (cb && step && tm) {
-      task = { marker: MARKERS[cb[2]] ?? "todo", id: tm[1], text: tm[2].trim(), line: i + 1 };
+      const who = TASK_WHO.exec(tm[2]);
+      task = { marker: MARKERS[cb[2]] ?? "todo", id: tm[1], text: tm[2].slice(who?.[0].length ?? 0).trim(), line: i + 1 };
+      if (who) task.who = who[1].toLowerCase() as Task["who"];
       taskIndent = indent;
       step.tasks.push(task);
       continue;

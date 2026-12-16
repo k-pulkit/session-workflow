@@ -8,6 +8,10 @@ session-design invokes this when a `build` step's design starts; session-executo
 2. Another step is already `[~]` → do not set a second one. Ask in one line: put the other back to `[ ]`, or keep it and stop here. Never pick for the user.
 3. Confirm in one line.
 
+## Who writes a task (mode pair)
+
+"1.2 pair", "make 2.1 agent": the user's words are the approval. Change only that mark in `Plan.md` and confirm in one line. The step already has its design: tell session-design to change the marks of that task's `### Code` items too.
+
 ## Checking off a step
 
 session-executor (or the user) asks after a step closes; the SPEC/REVIEW stops were the approval. In modes `batch` and `loop`, session-executor invokes this without asking. Every task under the step must be `[x]` or `[-]` first.

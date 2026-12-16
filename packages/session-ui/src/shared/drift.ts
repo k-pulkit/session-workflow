@@ -20,7 +20,7 @@ export const LEGACY_JOURNAL_TYPES = ["design", "debt", "paid", "lesson", "quiz",
 export type DriftKind =
   | "journal-time" | "journal-type" | "journal-shape" | "untyped-step" | "old-type" | "focus-count" | "design-status" | "mode" | "legacy"
   | "step-size" | "header-size" | "plan-section" | "design-link" | "phase-finished" | "design-missing"
-  | "task-number" | "task-focus" | "task-open" | "task-size" | "task-missing"
+  | "task-number" | "task-focus" | "task-open" | "task-size" | "task-missing" | "task-who"
   | "step-file-both" | "step-file-old-name" | "implementation-code";
 
 /** Plan shape limits (Kiro-shaped sessions): a step's words, and the header's words before the first `## `. */
@@ -157,6 +157,22 @@ export function splitDrift(plan: string | undefined): DriftIssue[] {
   return allSteps(parsePlan(String(plan ?? ""))).filter(lacksTasks).map((s) => ({
     kind: "task-missing", file: "Plan.md", line: s.line, warn: true, step: stepName(s), message: `${stepName(s)} is an open [build] step with no numbered tasks`,
   }));
+}
+
+/**
+ * Open tasks that do not say who writes them, one warning per open step. Only in mode `pair` (also the default):
+ * in `batch` and `loop` every task is the agent's.
+ */
+export function whoDrift(plan: string | undefined): DriftIssue[] {
+  const model = parsePlan(String(plan ?? ""));
+  if ((model.mode ?? "pair") !== "pair") return [];
+  const isOpen = (x: { marker: Step["marker"] }) => x.marker === "todo" || x.marker === "focus";
+  return allSteps(model).filter((s) => s.phase !== null && isOpen(s)).flatMap((s) => {
+    const bare = s.tasks.filter((t) => isOpen(t) && !t.who);
+    if (!bare.length) return [];
+    const one = bare.length === 1;
+    return [{ kind: "task-who" as const, file: "Plan.md", line: bare[0].line, warn: true, step: stepName(s), message: `${stepName(s)}: open task${one ? "" : "s"} ${bare.map((t) => t.id).join(", ")} ${one ? "does" : "do"} not say (pair) or (agent)` }];
+  });
 }
 
 /** A step's tasks: numbered under their step and once each, one in progress, and none open on a done step. */
@@ -426,6 +442,7 @@ export function driftCheck(input: DriftInput): DriftIssue[] {
     ...planDrift(input.plan),
     ...shapeDrift(input.plan, input.readFile),
     ...splitDrift(input.plan),
+    ...whoDrift(input.plan),
     ...markerDrift(input.plan, input.design, file),
     ...stepFileDrift(input.stepFiles),
     ...designDrift(input.design, file),

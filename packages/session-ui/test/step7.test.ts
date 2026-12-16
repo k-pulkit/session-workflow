@@ -11,7 +11,7 @@ import { sessionSummary } from "../src/server/session.js";
 import { makeRoot } from "./helpers.js";
 
 describe("check --drift: phase-finished and design-missing (T1)", () => {
-  const plan = "# P\n\n## Phase 1 — a\n\n- [x] Step 1 [quick]: a\n\n## Phase 2 — b\n\n- [~] Step 1 [build]: b\n  - [~] 1.1 c\n";
+  const plan = "# P\n\n## Phase 1 — a\n\n- [x] Step 1 [quick]: a\n\n## Phase 2 — b\n\n- [~] Step 1 [build]: b\n  - [~] 1.1 (agent) c\n";
   it("reports both as shape warnings", () => {
     const r = driftCheck({ plan, design: "# Design\n\n_Empty_\n", today: "2026-12-01" });
     expect(warnings(r).map((x) => x.kind).sort()).toEqual(["design-missing", "phase-finished"]);

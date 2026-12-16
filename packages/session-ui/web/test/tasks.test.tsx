@@ -17,6 +17,15 @@ it("lists a step's tasks with their marker, and counts the done ones", async () 
   expect(m.el.querySelectorAll("[data-tasks]")).toHaveLength(1);
 });
 
+it("says who writes a task, and nothing when the plan does not", async () => {
+  const { mount, stubBrowser } = await import("./dom");
+  stubBrowser();
+  const [one] = allSteps(parsePlan("## Phase 1 — Q\n- [~] Step 1 [build]: a\n  - [ ] 1.1 (pair) rule\n  - [ ] 1.2 (agent) wiring\n  - [ ] 1.3 old\n"));
+  const m = await mount(<MemoryRouter><TaskList step={one} /></MemoryRouter>);
+  expect([...m.el.querySelectorAll("[data-task]")].map((x) => x.querySelector("[data-who]")?.getAttribute("data-who"))).toEqual(["pair", "agent", undefined]);
+  expect(m.el.textContent).not.toContain("(pair)");
+});
+
 it("cuts a long task to two lines and opens it on a click; the one in progress is always whole", async () => {
   const { mount, stubBrowser } = await import("./dom");
   const { act } = await import("react");
