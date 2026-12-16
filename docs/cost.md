@@ -1,7 +1,7 @@
 # What it costs
 
-The first two tables were measured before 0.7, with the older and longer skill texts. The
-[last section](#the-shorter-skills-of-07) compares those with the skills of 0.7.
+The first two tables were measured before 1.0, with older and longer skill texts. The
+[last section](#the-shorter-skills) compares those with the shorter ones.
 
 The workflow spends tokens on purpose. To see how many, and on what, the same task was run with and
 without it: turn a small SQLite job queue into one that several processes share (leases, retries, dead
@@ -56,12 +56,12 @@ python3 bench/run.py --out /tmp/bench          # spends real tokens; --light for
 python3 bench/tokens.py /tmp/bench
 ```
 
-## The shorter skills of 0.7
+## The shorter skills
 
 The same two tasks and the same model, mode `loop`, 3 runs each, with a prompt that does not say how much of the workflow to
 use (so the numbers do not compare one to one with the tables above).
 
-| Mean of 3 runs | 0.6 skills | Shorter skills | 0.7: shorter skills and a commit per task |
+| Mean of 3 runs | Older skills | Shorter skills | Shorter skills and a commit per task |
 |---|---:|---:|---:|
 | Hidden tests passed | 36 of 36 | 36 of 36 | 36 of 36 |
 | Skill text read (tokens) | 26,600 | 13,500 | 13,800 |
@@ -76,4 +76,4 @@ The shorter texts halve what the agent reads. Holding it to one commit per task 
 and each turn reads the conversation again. What it buys is a history you can read one behavior at a time. Three runs
 are few, and the cost ranges of the first two columns overlap. Modes `batch` and `pair` were not measured.
 
-Since 0.7.1, mode `loop` makes one commit per step again. That should bring its cost down, but it was not measured.
+In 1.0, mode `loop` makes one commit per step and `batch` one per task. That should bring its cost down, but it was not measured.

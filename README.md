@@ -23,11 +23,11 @@ Works in Claude Code, Codex, Cursor and GitHub Copilot.
 
 You need Python 3.9 or newer and git. The dashboard also needs Node 20 or newer.
 
-**1. Install** the latest release, v0.7.1:
+**1. Install** the latest release, v1.0.0:
 
 ```bash
 python3 -m venv ~/.session-workflow/venv
-~/.session-workflow/venv/bin/pip install --require-hashes -r https://github.com/k-pulkit/session-workflow/releases/download/v0.7.1/requirements.lock
+~/.session-workflow/venv/bin/pip install --require-hashes -r https://github.com/k-pulkit/session-workflow/releases/download/v1.0.0/requirements.lock
 ~/.session-workflow/venv/bin/session-workflow install --dry-run    # shows what would change, installs nothing
 ~/.session-workflow/venv/bin/session-workflow install              # Claude Code
 ```
@@ -40,7 +40,7 @@ if you edited an installed one. The lock file pins the package by its hash, and 
 | Codex, Cursor or GitHub Copilot | add `--target agents` to both `install` lines |
 | Update later | the last three lines, with the newer tag |
 | Windows | `Scripts` in place of `bin` |
-| From a clone | `git clone --branch v0.7.1 https://github.com/k-pulkit/session-workflow`, then `python3 scripts/install.py` in it |
+| From a clone | `git clone --branch v1.0.0 https://github.com/k-pulkit/session-workflow`, then `python3 scripts/install.py` in it |
 | Without Python packages | the zip on the [Releases page](https://github.com/k-pulkit/session-workflow/releases/latest) has the same installer |
 
 **2. Look around first** (optional). This opens the dashboard on a made-up project:
@@ -153,11 +153,13 @@ It costs more than just asking, so use it where understanding matters. On a smal
 the same 36 hidden tests with and without the workflow. The workflow did not make the code more correct there. What it added was
 a design, the reasons behind it and more tests.
 
-| Mean of 3 runs, mode `loop`, Claude Sonnet 5.5 | Just asking | With the workflow (0.7.0) |
+| Mean of 3 runs, mode `loop`, Claude Sonnet 5.5 | Just asking | With the workflow |
 |---|---:|---:|
 | Hidden tests passed | 36 of 36 | 36 of 36 |
 | Cost | $0.30 | $1.37 |
 | Time | 1.5 min | 6.4 min |
+
+These runs made one commit per task. `loop` now makes one per step, which should cost less; that is not measured yet.
 
 For something an agent gets right in one go, skip it. All numbers, how they were measured and what they do not show:
 [docs/cost.md](docs/cost.md).
@@ -202,14 +204,6 @@ npm run build && npm run links && npm run shots          # follow every link in 
 ```
 
 Edit in the repo, then run the installer again. The pictures come from a made-up workspace, `packages/session-ui/demo.mjs`.
-
-## What is new
-
-**0.7.1**: install from a wheel; `loop` makes one commit per step, `batch` still one per task.
-
-**0.7.0**: tasks inside a step; one decision page per phase and one review per step in `batch`; the agent gets each
-stage's instructions when it needs them; a push you did not ask for is held; Cards and Turns pages. All versions are on the
-[Releases page](https://github.com/k-pulkit/session-workflow/releases).
 
 ## License
 
