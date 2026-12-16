@@ -1,0 +1,345 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root { height: 100%; }
+/* Tokens (colours, fonts, sizes, spacing, radii) live in tokens.css. */
+body {
+  @apply bg-bg text-ink font-sans antialiased;
+  font-size: var(--fs-body);
+  line-height: 1.4;
+  /* Inter tuned for dashboards: single-storey a, round quotes, tabular numbers so counts line up. */
+  font-feature-settings: "cv11", "ss03", "tnum";
+}
+
+/* Scrollbars that follow the theme. */
+* { scrollbar-width: thin; scrollbar-color: rgb(var(--line)) transparent; }
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-thumb { background: rgb(var(--muted) / 0.35); border-radius: 0; }
+*::-webkit-scrollbar-thumb:hover { background: rgb(var(--muted) / 0.6); }
+*::-webkit-scrollbar-track { background: transparent; }
+
+::selection { background: rgb(var(--accent) / 0.25); }
+
+@layer components {
+  /* Light panels (cognitune's): a softer border, a little more radius, a hairline shadow. */
+  .card { @apply rounded-[10px] border border-line/80 bg-panel; box-shadow: 0 1px 2px rgb(var(--ink) / 0.035); }
+  /* One page title on every page: an icon tile, the title, and the subtitle under it. */
+  .page-title { @apply flex items-center gap-3 text-title font-semibold tracking-tight; }
+  .page-icon { @apply grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-accent/10 text-accent; }
+  .page-icon > svg { @apply h-[18px] w-[18px]; }
+  .page-sub { @apply mt-1 pl-12 text-body text-muted; }
+  /* Page content column: one width and padding for every page. */
+  .page { @apply mx-auto w-full max-w-[64rem] px-6 pb-16 pt-6 lg:px-10; }
+  /* Now: one column, the plan beside the step's documents; the plan goes last when the window is narrow. */
+  .page-wide { @apply mx-auto w-full max-w-[74rem] px-4 pb-16 pt-6 lg:px-8; }
+  .now-grid { @apply mt-5 grid items-start gap-5 lg:grid-cols-[17rem_minmax(0,1fr)]; }
+  .now-plan { @apply order-last px-2 pb-3 pt-0.5 lg:sticky lg:top-5 lg:order-none lg:overflow-y-auto; }
+  @media (min-width: 1024px) { .now-plan { max-height: calc(100vh - 9.5rem); } }
+  .req-chip { @apply inline-flex h-[20px] shrink-0 items-center rounded-[5px] bg-raised px-1.5 text-label font-semibold tabular-nums text-accent hover:underline; }
+  .kbd { @apply inline-flex h-[18px] items-center rounded border border-line bg-raised px-1.5 font-mono text-label text-muted; }
+  /* A row you can click (task rows, timeline entries, results). */
+  .row-hover { @apply transition-colors hover:bg-raised/60; }
+  .focus-ring { @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60; }
+  .input {
+    @apply w-full rounded-md border border-line bg-panel px-2 py-1 text-body text-ink outline-none
+      placeholder:text-muted/70 focus:border-accent;
+  }
+  #root .label { @apply mb-1 block text-label font-semibold uppercase tracking-wide text-muted; }
+}
+
+/* ---- markdown ---- */
+.prose-g { @apply text-ink; font-size: var(--read-size); line-height: 1.7; letter-spacing: -0.006em; font-feature-settings: "cv11", "ss03"; }
+.prose-g p, .prose-g li { color: rgb(var(--ink) / 0.9); }
+.prose-g :not(pre) > code {
+  font-family: theme(fontFamily.mono);
+  font-size: 0.875em;
+  padding: 0.08em 0.3em;
+  border-radius: 4px;
+  background: rgb(var(--ink) / 0.055);
+  white-space: break-spaces;
+}
+.dark .prose-g :not(pre) > code { background: rgb(var(--ink) / 0.09); }
+.prose-g > * + * { margin-top: 0.9em; }
+.prose-g h1, .prose-g h2, .prose-g h3, .prose-g h4 { @apply font-sans font-semibold tracking-tight; }
+.prose-g h1 { font-size: 24px; letter-spacing: -0.02em; margin-top: 0.4em; margin-bottom: 0.6em; }
+.prose-g h2 { font-size: 19px; margin-top: 1.9em; margin-bottom: 0.55em; }
+.prose-g h3 { font-size: 16.5px; margin-top: 1.3em; margin-bottom: 0.4em; }
+.prose-g h4 { font-size: 14px; margin-top: 1.3em; }
+.prose-g strong { font-weight: 600; }
+.prose-g a { @apply text-accent underline-offset-2 hover:underline; }
+.prose-g ul { @apply list-disc pl-7 space-y-1; }
+.prose-g ol { @apply list-decimal pl-7 space-y-1; }
+.prose-g li > ul, .prose-g li > ol { margin-top: 0.25em; }
+.prose-g li::marker { color: rgb(var(--muted)); font-variant-numeric: tabular-nums; }
+.prose-g li.task-list-item { list-style: none; margin-left: -1.3em; }
+.prose-g pre { @apply overflow-auto rounded-md border border-line bg-raised p-3 font-mono; font-size: var(--code-size); line-height: var(--code-line); }
+.prose-g blockquote { @apply border-l-2 border-accent/50 pl-3 text-muted; }
+.prose-g table { @apply block w-full overflow-x-auto text-sm; }
+.prose-g th, .prose-g td { @apply border-b border-line px-2 py-1 text-left align-top; }
+.prose-g th { @apply bg-raised font-semibold; }
+.prose-g hr { @apply border-line; }
+/* Draft markers and comment lines stand out like the Python dashboard's chips. */
+.prose-g .mk { @apply rounded-sm px-1 font-mono text-label font-semibold; background: rgb(var(--warn) / 0.2); color: rgb(var(--warn)); }
+.prose-g .mk-change { background: rgb(var(--accent) / 0.15); color: rgb(var(--accent)); }
+.prose-g .ans { @apply mt-1 block rounded-sm border-l-2 border-good bg-good/10 px-2 font-mono text-body; }
+.md-figure svg { max-width: 100% !important; max-height: 620px; width: auto; height: auto; }
+#root .md-figure .label { text-transform: none; letter-spacing: normal; margin: 0; display: inline; font-size: inherit; font-weight: inherit; color: inherit; }
+/* A block that has a comment pending, and the selection-to-comment affordance. */
+.prose-g [data-commented] { box-shadow: inset 3px 0 0 rgb(var(--accent)); padding-left: 6px; }
+
+/* Keyboard focus is always visible; mouse clicks stay quiet. */
+:where(a, button, [role="button"], [tabindex], summary):focus-visible { outline: 2px solid rgb(var(--accent) / 0.6); outline-offset: 2px; border-radius: var(--r-ctl); }
+:where(a, button, [role="button"], [tabindex], summary):focus:not(:focus-visible) { outline: none; }
+
+/* Loading shimmer (cognitune). */
+.shimmer { position: relative; overflow: hidden; }
+.shimmer::after {
+  content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(var(--accent) / 0.08), transparent);
+  animation: shimmer 1.6s infinite;
+}
+@keyframes shimmer { 100% { transform: translateX(100%); } }
+
+/* A row the palette or a link jumped to flashes once. */
+@keyframes block-flash { 0% { background-color: rgb(var(--accent) / 0.18); } 100% { background-color: transparent; } }
+.flash { animation: block-flash 2s ease-out; }
+
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.toast-in { animation: toast-in 160ms ease-out; }
+
+/* Markdown inside cards reads a step smaller than a full page. */
+.prose-g.read-sm { font-size: 14.5px; line-height: 1.6; }
+.prose-g.read-sm h1, .prose-g.read-sm h2 { font-size: 16px; border: 0; margin-top: 1em; }
+.prose-g.read-sm h3, .prose-g.read-sm h4 { font-size: 14.5px; }
+/* Rows inside a clipped card draw their focus ring inside. */
+.row-hover:focus-visible, .card > a:focus-visible, .card button:focus-visible { outline-offset: -2px; }
+
+/* A card's kind pill (design/cards.md § Look): <span class="kind" data-kind="risk">. */
+.kind { @apply inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-px leading-[1.5] text-label font-semibold uppercase tracking-wider; }
+.kind[data-kind="why"] { background: rgb(var(--k-why)); color: rgb(var(--k-why-ink)); }
+.kind[data-kind="decision"] { background: rgb(var(--k-decision)); color: rgb(var(--k-decision-ink)); }
+.kind[data-kind="core"] { background: rgb(var(--k-core)); color: rgb(var(--k-core-ink)); }
+.kind[data-kind="risk"] { background: rgb(var(--k-risk)); color: rgb(var(--k-risk-ink)); }
+.kind[data-kind="data"] { background: rgb(var(--k-data)); color: rgb(var(--k-data-ink)); }
+.kind[data-kind="yours"] { background: rgb(var(--k-yours)); color: rgb(var(--k-yours-ink)); }
+.kind[data-kind="note"] { background: rgb(var(--k-note)); color: rgb(var(--k-note-ink)); }
+.card-k[data-kind="why"] { background: rgb(var(--k-why) / 0.55); }
+.card-k[data-kind="decision"] { background: rgb(var(--k-decision) / 0.55); }
+.card-k[data-kind="core"] { background: rgb(var(--k-core) / 0.55); }
+.card-k[data-kind="risk"] { background: rgb(var(--k-risk) / 0.55); }
+.card-k[data-kind="data"] { background: rgb(var(--k-data) / 0.55); }
+.card-k[data-kind="yours"] { background: rgb(var(--k-yours) / 0.55); }
+.card-k[data-kind="note"] { background: rgb(var(--k-note) / 0.55); }
+
+/* Cards drawn inside the text (cognitune's guide notes): the kind's ink and dot, the text size, and the card you are on. */
+.kind-ink[data-kind="why"] { color: rgb(var(--k-why-ink)); } .kind-dot[data-kind="why"] { background: rgb(var(--k-why-ink)); }
+.kind-ink[data-kind="decision"] { color: rgb(var(--k-decision-ink)); } .kind-dot[data-kind="decision"] { background: rgb(var(--k-decision-ink)); }
+.kind-ink[data-kind="core"] { color: rgb(var(--k-core-ink)); } .kind-dot[data-kind="core"] { background: rgb(var(--k-core-ink)); }
+.kind-ink[data-kind="risk"] { color: rgb(var(--k-risk-ink)); } .kind-dot[data-kind="risk"] { background: rgb(var(--k-risk-ink)); }
+.kind-ink[data-kind="data"] { color: rgb(var(--k-data-ink)); } .kind-dot[data-kind="data"] { background: rgb(var(--k-data-ink)); }
+.kind-ink[data-kind="yours"] { color: rgb(var(--k-yours-ink)); } .kind-dot[data-kind="yours"] { background: rgb(var(--k-yours-ink)); }
+.kind-ink[data-kind="note"] { color: rgb(var(--k-note-ink)); } .kind-dot[data-kind="note"] { background: rgb(var(--k-note-ink)); }
+.guide-note .prose-g.guide-note-text { font-size: 12.5px; line-height: 1.5; letter-spacing: 0; }
+.guide-note .prose-g.guide-note-text > * + * { margin-top: 0.4em; }
+.guide-note .prose-g.guide-note-text :not(pre) > code { font-size: 0.95em; }
+.guide-note.note-focus { border-color: rgb(var(--accent) / 0.7); box-shadow: 0 10px 28px rgb(var(--ink) / 0.18), 0 0 0 3px rgb(var(--accent) / 0.12); }
+.dark .guide-note.note-focus { box-shadow: 0 10px 28px rgb(0 0 0 / 0.55), 0 0 0 3px rgb(var(--accent) / 0.16); }
+.guide-note.note-flash { animation: note-arrive 1s ease-out; }
+@keyframes note-arrive { 0% { outline: 3px solid rgb(var(--accent) / 0.45); outline-offset: 2px; } 100% { outline: 3px solid rgb(var(--accent) / 0); outline-offset: 2px; } }
+
+/* Code blocks coloured by shiki (dual theme, cognitune's): the token colours follow the app theme. */
+.shiki, .shiki span { color: var(--shiki-light); }
+.shiki span:not(.line) { background-color: transparent !important; }
+.dark .shiki, .dark .shiki span { color: var(--shiki-dark); }
+.prose-g .code-block pre { margin: 0; }
+
+/* Plan.md's steps as a table (Markdown stepRow): status, number, title with its reason, then criteria and type on the
+   right. The phase's list is the table; a card left on a step sits inside it, under its row (InlineDoc's .cards-under). */
+.prose-g ul:has(> li[data-step-row]) { list-style: none; margin: 0; padding: 0; border: 1px solid rgb(var(--line)); border-radius: var(--r-panel); background: rgb(var(--panel)); overflow: hidden; }
+.prose-g li[data-step-row] { list-style: none; margin: 0; padding: 0.8rem 1.1rem; }
+.prose-g ul > li[data-step-row] { margin: 0 !important; } /* over the list's own spacing */
+.prose-g li[data-step-row] + li[data-step-row] { border-top: 1px solid rgb(var(--line)); }
+.prose-g li[data-step-row]:hover { background: rgb(var(--raised) / 0.35); }
+.prose-g .step-head { display: flex; align-items: flex-start; gap: 0.75rem; }
+.prose-g .step-no { font-size: 13px; color: rgb(var(--muted)); min-width: 1.4rem; line-height: 20px; }
+.prose-g .step-title { flex: 1; font-size: 14.5px; font-weight: 550; line-height: 1.4; color: rgb(var(--ink)); min-width: 0; }
+.prose-g .step-tags { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0.35rem; margin-left: 0.5rem; }
+.prose-g .step-open { display: inline-grid; place-items: center; height: 20px; width: 24px; border-radius: 5px; color: rgb(var(--muted)); }
+.prose-g .step-open:hover { background: rgb(var(--accent) / 0.12); color: rgb(var(--accent)); }
+.prose-g .step-repo { font-size: 12px; color: rgb(var(--muted)); white-space: nowrap; }
+.prose-g .step-meta, .prose-g .step-outcome { display: block; margin: 0.15rem 0 0 calc(5.25rem + 1.4rem + 1.5rem); max-width: 80ch; font-size: 13px; line-height: 1.5; color: rgb(var(--muted)); }
+.prose-g .step-meta::first-letter { text-transform: uppercase; }
+.prose-g .step-outcome { color: rgb(var(--good)); }
+.prose-g .step-tasks { margin: 0.35rem 0 0 calc(5.25rem + 1.4rem + 1.5rem); font-size: 13px; line-height: 1.55; }
+.prose-g .step-tasks > ul { margin: 0; }
+.prose-g li[data-step-row][data-mark="focus"] { background: rgb(var(--sel)); box-shadow: inset 3px 0 0 rgb(var(--accent)); }
+.prose-g li[data-step-row][data-mark="dropped"] .step-title { color: rgb(var(--muted)); font-weight: 400; text-decoration: line-through; }
+.prose-g li[data-step-row][data-mark="dropped"] .step-outcome { color: rgb(var(--muted)); }
+/* Cards under a row: the table goes on around them, and the part after them joins it. */
+[data-inline-doc] .prose-g:has(> ul:last-child > li[data-step-row]) + .cards-under { display: flow-root; border: 1px solid rgb(var(--line)); border-top: 0; border-radius: 0 0 var(--r-panel) var(--r-panel); background: rgb(var(--panel)); padding: 0 1.1rem 0.7rem calc(1.1rem + 5.25rem + 1.4rem + 1.5rem); }
+[data-inline-doc] .prose-g:has(> ul:last-child > li[data-step-row]) + .cards-under .card-v { margin-left: 0; }
+[data-inline-doc] .prose-g:has(+ .cards-under) > ul:last-child:has(> li[data-step-row]) { border-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+[data-inline-doc] > [data-from]:has(> .prose-g > ul:last-child > li[data-step-row]):has(> .cards-under):has(+ [data-from] > .prose-g > ul:first-child > li[data-step-row]) > .cards-under { border-radius: 0; }
+[data-inline-doc] > [data-from]:has(> .prose-g > ul:last-child > li[data-step-row]):has(> .cards-under) + [data-from]:has(> .prose-g > ul:first-child > li[data-step-row]) { margin-top: 0; }
+[data-inline-doc] > [data-from]:has(> .prose-g > ul:last-child > li[data-step-row]):has(> .cards-under) + [data-from] > .prose-g > ul:first-child:has(> li[data-step-row]) { border-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+@media (max-width: 700px) {
+  .prose-g .step-head { flex-wrap: wrap; }
+  .prose-g .step-title { flex-basis: 100%; order: 3; }
+  .prose-g .step-tags { margin-left: auto; }
+  .prose-g .step-meta, .prose-g .step-outcome, .prose-g .step-tasks { margin-left: 0; }
+  [data-inline-doc] .prose-g:has(> ul:last-child > li[data-step-row]) + .cards-under { padding-left: 1.1rem; }
+}
+/* Headings are plain words: the size and the space above say the level. Phase and step numbers (Markdown headingParts) read as quiet text. */
+.prose-g h2[data-h], .prose-g h3[data-h="step"] { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem; }
+.prose-g h2[data-h="phase"] { margin-top: 2em; padding-bottom: 0; border-bottom: 0; font-size: 18px; }
+.prose-g .h-chip { font-size: 0.9em; font-weight: 500; letter-spacing: 0; color: rgb(var(--muted)); }
+.prose-g .h-date { font-size: 11.5px; font-weight: 500; color: rgb(var(--muted)); font-variant-numeric: tabular-nums; }
+.prose-g p[data-h="meta"] { white-space: pre-line; font-size: 12.5px; line-height: 1.6; color: rgb(var(--muted)); }
+.prose-g h3[data-h="section"] { margin-top: 1.6em; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: rgb(var(--muted)); border-bottom: 1px solid rgb(var(--line) / 0.7); padding-bottom: 0.3em; }
+.prose-g li[data-mark="done"]:not([data-step-row]) { color: rgb(var(--muted)); }
+.prose-g li[data-mark="focus"]:not([data-step-row]) { background: rgb(var(--accent) / 0.08); box-shadow: inset 3px 0 0 rgb(var(--accent)); border-radius: 0 6px 6px 0; padding: 0.2em 0.5em; margin-left: -1.3em; list-style: none; }
+.prose-g li[data-mark="dropped"]:not([data-step-row]) { list-style: none; margin-left: -1.3em; padding-left: 0.5em; color: rgb(var(--muted)); text-decoration: line-through; text-decoration-color: rgb(var(--muted) / 0.6); }
+.prose-g ul > li::marker { color: rgb(var(--muted) / 0.7); }
+.prose-g [data-h="step"] { margin-top: 2.2em; }
+/* The sections of a long file, beside it. */
+.doc-outline { position: sticky; top: 0; align-self: flex-start; flex: 0 0 13.5rem; max-height: calc(100vh - 8rem); overflow-y: auto; padding: 4.1rem 0 1rem 1.25rem; }
+.prose-g h2, .prose-g h3 { scroll-margin-top: 3.5rem; }
+/* A document is one sheet of paper. Plan.md has none: each phase's table is its own card. */
+.doc-sheet { border: 1px solid rgb(var(--line) / 0.8); border-radius: 10px; background: rgb(var(--panel)); padding: 1.75rem 2.25rem 2.25rem; box-shadow: 0 1px 2px rgb(var(--ink) / 0.035); }
+.doc-sheet > [data-inline-doc] > :first-child > .prose-g > :first-child, .doc-sheet > .prose-g > :first-child { margin-top: 0; }
+@media (max-width: 700px) { .doc-sheet { padding: 1rem 1.1rem 1.5rem; } }
+/* A heading a link landed on glows, like a card. */
+.prose-g h2.flash, .prose-g h3.flash { animation: note-arrive 1.2s ease-out, block-flash 2s ease-out; }
+
+/* A card as a small panel (design/cards.md § Look): the kind's colour as a bar on the left and a faint wash,
+   a soft shadow that lifts on hover and on the card you are on. */
+.card-v[data-kind="why"] { --k: var(--k-why-ink); --kb: var(--k-why); }
+.card-v[data-kind="decision"] { --k: var(--k-decision-ink); --kb: var(--k-decision); }
+.card-v[data-kind="core"] { --k: var(--k-core-ink); --kb: var(--k-core); }
+.card-v[data-kind="risk"] { --k: var(--k-risk-ink); --kb: var(--k-risk); }
+.card-v[data-kind="data"] { --k: var(--k-data-ink); --kb: var(--k-data); }
+.card-v[data-kind="yours"] { --k: var(--k-yours-ink); --kb: var(--k-yours); }
+.card-v[data-kind="note"] { --k: var(--k-note-ink); --kb: var(--k-note); }
+.card-v {
+  /* A comment on the line above, like the pane's Cards tab: no box, a thin line in the kind's colour, indented. */
+  position: relative; border-radius: 0 var(--r-ctl) var(--r-ctl) 0; border: 0; background: transparent;
+  box-shadow: inset 2px 0 0 rgb(var(--k) / 0.55);
+  transition: background-color 160ms ease, box-shadow 160ms ease;
+}
+.card-v:hover { background: rgb(var(--kb) / 0.18); box-shadow: inset 2px 0 0 rgb(var(--k)); }
+.card-v.note-focus { background: rgb(var(--accent) / 0.06); box-shadow: inset 2px 0 0 rgb(var(--accent)); }
+.card-v .guide-note-text, .guide-note .prose-g.guide-note-text { color: rgb(var(--ink) / 0.86); line-height: 1.55; }
+.prose-g input[type="checkbox"] { accent-color: rgb(var(--good)); margin-right: 0.45em; vertical-align: -0.1em; }
+.prose-g .mark-box { display: inline-block; width: 13px; height: 13px; margin-right: 0.45em; vertical-align: -0.1em; border: 1.5px solid rgb(var(--accent)); border-radius: 3px; background: linear-gradient(rgb(var(--accent)), rgb(var(--accent))) center / 7px 7px no-repeat; }
+.prose-g li[data-mark="dropped"] > .mark-box { border-color: rgb(var(--muted)); background: linear-gradient(rgb(var(--muted)), rgb(var(--muted))) center / 7px 1.5px no-repeat; }
+.prose-g .step-tasks li[data-mark="focus"], .prose-g .step-tasks li[data-mark="dropped"] { margin-left: -1.8em; }
+
+/* The side pane (SessionPane.tsx, PaneCards.tsx): one card per section on the side colour. */
+.pane-sec { @apply border-b border-line/60 px-3 py-2.5; }
+.pane-h { @apply mb-1.5 flex items-center gap-1.5 text-small font-semibold text-ink; }
+@layer components {
+.pane-card { @apply rounded-lg border border-line/80 bg-panel px-2.5 py-2; box-shadow: 0 1px 2px rgb(var(--ink) / 0.04); animation: pane-in 180ms ease-out; }
+@keyframes pane-in { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: none; } }
+/* The pane's buttons: a fixed height and flex centring, so the label sits in the middle at any font size. */
+.pane-btn { @apply inline-flex h-7 items-center justify-center rounded-md border border-accent/25 bg-accent/10 px-3 text-small font-medium leading-none text-accent transition-colors hover:bg-accent/20; }
+.pane-btn[data-primary] { @apply border-accent bg-accent text-accent-ink hover:bg-accent/90; }
+/* One stage of the stage bar: a short pill, its label centred the same way. */
+/* A progress track, not buttons: a 3px bar per stage with its name under it. */
+.stage-seg { @apply flex-1 border-t-[6px] pt-1 text-label font-semibold leading-none tracking-wide transition-colors duration-300; }
+@media (prefers-reduced-motion: reduce) { .pane-card { animation: none; } }
+.pane-h > .ml-auto, .pane-h > .t-meta { letter-spacing: 0; }
+.pane-arrow { @apply grid h-6 w-7 place-items-center rounded-md border border-line text-accent hover:bg-raised; }
+.pane-arrow[aria-disabled="true"] { @apply cursor-default text-muted opacity-40 hover:bg-transparent; }
+/* A card's code in the pane: a few lines around its own. */
+[data-pane-peek] .peek-body { max-height: 9.5rem; }
+[data-pane-peek] .peek-bar { padding: 0.3rem 0.6rem; }
+[data-pane-peek] .peek-bar > :first-child { flex: 0 1 auto; min-width: 0; max-width: none; }
+[data-pane-peek] .peek-tag { display: none; }
+[data-pane-peek] .peek-code { font-size: 11.5px; }
+[data-pane-peek] .peek-n { width: 2.6rem; padding-right: 0.7rem; }
+/* The Cards tab's count of cards written since it was last opened. */
+.new-badge { padding: 0 0.45rem; border-radius: var(--r-pill); background: rgb(var(--accent)); color: rgb(var(--accent-ink)); font-size: var(--fs-label); font-weight: 700; line-height: 1.45; text-transform: none; }
+
+}
+
+/* In @layer components so a utility on the element (flex, text-body, py-0.5) still wins. */
+@layer components {
+/* One text scale: label, title, meta. Body text is the container's 13px. */
+.t-label { @apply text-label font-semibold uppercase tracking-[0.06em] text-muted; }
+.t-title { @apply text-body font-semibold text-ink; }
+.t-meta { @apply text-small text-muted; }
+
+/* Page tabs (the session header, Now's document card): plain words, the open one underlined. */
+.tab { @apply relative flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 border-transparent pb-2 pt-1.5 text-[14px] leading-5 text-muted transition-colors; }
+.tab:hover { @apply text-ink; }
+.tab[aria-current="page"], .tab[aria-pressed="true"] { @apply border-accent font-semibold text-ink; }
+
+.tab-n { @apply text-control font-normal tabular-nums text-muted; }
+
+/* Segmented nav: a grey track; the selected item is raised in the panel colour.
+   Keyed on aria state so links (aria-current) and buttons (aria-selected, aria-pressed) share it. */
+.seg { @apply inline-flex items-center gap-0.5 rounded-lg bg-raised p-[3px]; }
+.seg-item { @apply flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1 text-small font-medium text-muted transition-colors; }
+.seg-item:hover { @apply text-ink; }
+.seg-item[aria-selected="true"], .seg-item[aria-pressed="true"], .seg-item[aria-current="page"], .nav-on {
+  @apply bg-panel text-accent;
+  box-shadow: 0 1px 2px rgb(var(--ink) / 0.12), 0 0 0 1px rgb(var(--accent) / 0.3);
+}
+}
+.dark .seg { background: rgb(var(--side)); }
+.dark .seg-item[aria-selected="true"], .dark .seg-item[aria-pressed="true"], .dark .seg-item[aria-current="page"], .dark .nav-on { background: rgb(var(--raised)); }
+
+/* A file named in inline code is a link: the code chip turns accent on hover. */
+.prose-g a.code-link { text-decoration: none; }
+.prose-g a.code-link code { border-bottom: 1px dashed rgb(var(--accent) / 0.5); }
+.prose-g a.code-link:hover code { color: rgb(var(--accent)); border-bottom-style: solid; }
+
+
+/* Checklist notes: inline code as small chips, like the docs. */
+.check-note code { font-family: theme(fontFamily.mono); font-size: 0.9em; padding: 0 0.3em; border-radius: 4px; background: rgb(var(--raised)); }
+
+/* Next options are things to copy, not actions: a dashed chip with a copy icon. */
+.copy-chip { @apply inline-flex items-center gap-1.5 rounded-md border border-dashed border-accent/45 px-2 py-0.5 font-mono text-small text-accent transition-colors; }
+.copy-chip:hover { @apply border-solid bg-accent/10; }
+.copy-chip[data-primary] { @apply border-solid bg-accent/10 font-semibold; }
+
+/* The turn's wrap-up as an info note in the pane: tinted, a left bar, the recap in ink. */
+.recap-box { margin-top: 0.5rem; padding: 0.4rem 0.6rem; border-radius: 0 var(--r-ctl) var(--r-ctl) 0; background: rgb(var(--accent) / 0.06); box-shadow: inset 2px 0 0 rgb(var(--accent) / 0.6); font-size: var(--fs-control); line-height: 1.5; }
+
+/* Now's card trail (Trail.tsx, the canvas's Now artboard). */
+.trail-chip { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.1rem 0.55rem; border-radius: var(--r-pill); font-size: var(--fs-small); font-weight: 500; border: 1px solid transparent; }
+.trail-chip[data-kind="why"] { background: rgb(var(--k-why)); color: rgb(var(--k-why-ink)); }
+.trail-chip[data-kind="decision"] { background: rgb(var(--k-decision)); color: rgb(var(--k-decision-ink)); }
+.trail-chip[data-kind="core"] { background: rgb(var(--k-core)); color: rgb(var(--k-core-ink)); }
+.trail-chip[data-kind="risk"] { background: rgb(var(--k-risk)); color: rgb(var(--k-risk-ink)); }
+.trail-chip[data-kind="data"] { background: rgb(var(--k-data)); color: rgb(var(--k-data-ink)); }
+.trail-chip[data-kind="yours"] { background: rgb(var(--k-yours)); color: rgb(var(--k-yours-ink)); }
+.trail-chip[data-kind="note"] { background: rgb(var(--k-note)); color: rgb(var(--k-note-ink)); }
+.trail-chip[aria-pressed="true"] { border-color: currentColor; }
+/* The All and New labels: no kind, so no kind colour. */
+.pane-chip { border-color: rgb(var(--line)); color: rgb(var(--ink)); }
+.pane-chip[aria-pressed="true"] { background: rgb(var(--sel)); color: rgb(var(--accent)); }
+.trail-arrow { display: inline-grid; place-items: center; height: 30px; width: 34px; border-radius: var(--r-ctl); border: 1px solid rgb(var(--line)); background: rgb(var(--panel)); color: rgb(var(--ink)); }
+.trail-arrow-next { border-color: transparent; background: rgb(var(--accent)); color: rgb(var(--accent-ink)); }
+.trail-arrow:disabled { opacity: 0.4; cursor: default; }
+.trail-square { display: inline-grid; place-items: center; width: 18px; height: 18px; flex-shrink: 0; border-radius: 4px; background: rgb(var(--raised)); font-size: var(--fs-label); font-weight: 700; color: rgb(var(--ink) / 0.8); }
+.trail-num { display: inline-grid; place-items: center; min-width: 18px; height: 18px; flex-shrink: 0; border-radius: var(--r-pill); border: 1px solid rgb(var(--line)); font-size: var(--fs-label); font-weight: 600; color: rgb(var(--muted)); }
+.trail-num-cur { border-color: transparent; background: rgb(var(--accent)); color: rgb(var(--accent-ink)); }
+.trail-card { border-left: 3px solid rgb(var(--sec, var(--accent))); background: rgb(var(--panel)); border-radius: 0 var(--r-panel) var(--r-panel) 0; padding: 0.9rem 1.1rem; }
+.trail-card[data-kind="why"] { --sec: var(--k-why-ink); } .trail-card[data-kind="decision"] { --sec: var(--k-decision-ink); }
+.trail-card[data-kind="core"] { --sec: var(--k-core-ink); } .trail-card[data-kind="risk"] { --sec: var(--k-risk-ink); }
+.trail-card[data-kind="data"] { --sec: var(--k-data-ink); } .trail-card[data-kind="yours"] { --sec: var(--k-yours-ink); }
+.trail-card[data-kind="note"] { --sec: var(--k-note-ink); }
+/* The code window: the page's own surface and ink, the card's line marked in the selection colour. */
+.peek { overflow: hidden; border: 1px solid rgb(var(--line)); border-radius: var(--r-panel); background: rgb(var(--bg)); color: rgb(var(--ink)); }
+.peek-bar { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0.9rem; border-bottom: 1px solid rgb(var(--line)); background: rgb(var(--raised) / 0.5); font-size: var(--fs-small); color: rgb(var(--ink)); }
+.peek-bar a { color: rgb(var(--accent)); }
+.peek-tag { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: rgb(var(--muted)); }
+.peek-body { max-height: 60vh; overflow: auto; position: relative; }
+/* As wide as its longest line, so a marked line stays marked when you scroll right. */
+.peek-code { margin: 0; padding: 0.5rem 0; width: max-content; min-width: 100%; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.65; }
+.peek-code code { font: inherit; }
+.peek-line { padding-right: 1.25rem; white-space: pre; box-shadow: inset 3px 0 0 transparent; }
+.peek-hit { background: rgb(var(--sel)); box-shadow: inset 3px 0 0 rgb(var(--accent)); }
+.peek-n { display: inline-block; width: 3.4rem; padding-right: 1rem; text-align: right; color: rgb(var(--muted)); user-select: none; }

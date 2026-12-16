@@ -1,0 +1,238 @@
+{
+ "model": "claude-sonnet-5-5",
+ "date": "2026-12-15",
+ "runs per side": 3,
+ "sides": {
+  "without": [
+   {
+    "new input": 33557,
+    "cache read": 332162,
+    "output": 13383,
+    "cost": 0.3012,
+    "turns": 16,
+    "skill text read": 0.0,
+    "seconds": 98,
+    "parts": {
+     "code and tests": 8642.317,
+     "commands": 777.8697,
+     "replies": 1539.8133,
+     "thinking": 2423,
+     "plan": 0.0,
+     "design topics": 0.0,
+     "step designs": 0.0,
+     "journal": 0.0,
+     "session setup": 0.0,
+     "cards": 0.0,
+     "stage reports": 0.0
+    },
+    "hidden passed": 36,
+    "hidden total": 36,
+    "sessions": 2
+   },
+   {
+    "new input": 32231,
+    "cache read": 225651,
+    "output": 14802,
+    "cost": 0.2995,
+    "turns": 12,
+    "skill text read": 0.0,
+    "seconds": 93,
+    "parts": {
+     "code and tests": 8548.339,
+     "commands": 3089.9742,
+     "replies": 1085.6868,
+     "thinking": 2078,
+     "plan": 0.0,
+     "design topics": 0.0,
+     "step designs": 0.0,
+     "journal": 0.0,
+     "session setup": 0.0,
+     "cards": 0.0,
+     "stage reports": 0.0
+    },
+    "hidden passed": 36,
+    "hidden total": 36,
+    "sessions": 2
+   },
+   {
+    "new input": 33673,
+    "cache read": 197907,
+    "output": 13488,
+    "cost": 0.2893,
+    "turns": 11,
+    "skill text read": 0.0,
+    "seconds": 86,
+    "parts": {
+     "code and tests": 9788.1648,
+     "commands": 415.7826,
+     "replies": 1203.0525,
+     "thinking": 2081,
+     "plan": 0.0,
+     "design topics": 0.0,
+     "step designs": 0.0,
+     "journal": 0.0,
+     "session setup": 0.0,
+     "cards": 0.0,
+     "stage reports": 0.0
+    },
+    "hidden passed": 36,
+    "hidden total": 36,
+    "sessions": 2
+   }
+  ],
+  "light": [
+   {
+    "new input": 79596,
+    "cache read": 515969,
+    "output": 18854,
+    "cost": 0.5585,
+    "turns": 18,
+    "skill text read": 21834.75,
+    "seconds": 126,
+    "parts": {
+     "code and tests": 11499.5728,
+     "commands": 719.7611,
+     "replies": 1463.3039,
+     "thinking": 3841,
+     "plan": 490.3759,
+     "design topics": 0.0,
+     "step designs": 120.329,
+     "journal": 408.9897,
+     "session setup": 245.0336,
+     "cards": 0.0,
+     "stage reports": 65.634
+    },
+    "hidden passed": 36,
+    "hidden total": 36,
+    "sessions": 2
+   },
+   {
+    "new input": 82433,
+    "cache read": 547860,
+    "output": 23405,
+    "cost": 0.6185,
+    "turns": 19,
+    "skill text read": 16493.25,
+    "seconds": 152,
+    "parts": {
+     "code and tests": 13440.5935,
+     "commands": 2310.7075,
+     "replies": 1684.1019,
+     "thinking": 4030,
+     "plan": 496.6502,
+     "design topics": 451.9544,
+     "step designs": 553.3169,
+     "journal": 341.5985,
+     "session setup": 96.0771,
+     "cards": 0.0,
+     "stage reports": 0.0
+    },
+    "hidden passed": 36,
+    "hidden total": 36,
+    "sessions": 2
+   },
+   {
+    "new input": 81316,
+    "cache read": 548537,
+    "output": 20423,
+    "cost": 0.5843,
+    "turns": 19,
+    "skill text read": 16624.5,
+    "seconds": 132,
+    "parts": {
+     "code and tests": 12704.2704,
+     "commands": 797.8239,
+     "replies": 1280.4184,
+     "thinking": 3343,
+     "plan": 826.2781,
+     "design topics": 775.6022,
+     "step designs": 120.9895,
+     "journal": 331.3469,
+     "session setup": 243.2706,
+     "cards": 0.0,
+     "stage reports": 0.0
+    },
+    "hidden passed": 36,
+    "hidden total": 36,
+    "sessions": 2
+   }
+  ],
+  "full": [
+   {
+    "new input": 258010,
+    "cache read": 7553789,
+    "output": 92177,
+    "cost": 2.6109,
+    "turns": 169,
+    "skill text read": 17348.0,
+    "seconds": 848,
+    "parts": {
+     "code and tests": 27792.1105,
+     "commands": 10821.9707,
+     "replies": 2938.2872,
+     "thinking": 20200,
+     "plan": 4173.8807,
+     "design topics": 3324.1124,
+     "step designs": 9990.5456,
+     "journal": 1452.7321,
+     "session setup": 446.0956,
+     "cards": 7657.3554,
+     "stage reports": 3379.9099
+    },
+    "hidden passed": 36,
+    "hidden total": 36,
+    "sessions": 2
+   },
+   {
+    "new input": 175664,
+    "cache read": 6075508,
+    "output": 66838,
+    "cost": 1.9783,
+    "turns": 154,
+    "skill text read": 24311.25,
+    "seconds": 495,
+    "parts": {
+     "code and tests": 21259.0705,
+     "commands": 5211.8319,
+     "replies": 2663.804,
+     "thinking": 10228,
+     "plan": 2774.734,
+     "design topics": 2653.8791,
+     "step designs": 9367.1076,
+     "journal": 1466.2488,
+     "session setup": 396.6179,
+     "cards": 7602.2074,
+     "stage reports": 3214.4989
+    },
+    "hidden passed": 36,
+    "hidden total": 36,
+    "sessions": 2
+   },
+   {
+    "new input": 173472,
+    "cache read": 6020104,
+    "output": 71180,
+    "cost": 2.0074,
+    "turns": 158,
+    "skill text read": 37385.5,
+    "seconds": 512,
+    "parts": {
+     "code and tests": 23026.3204,
+     "commands": 4134.7702,
+     "replies": 2989.7915,
+     "thinking": 9959,
+     "plan": 2636.0324,
+     "design topics": 3708.9509,
+     "step designs": 10692.5555,
+     "journal": 1168.5161,
+     "session setup": 419.5641,
+     "cards": 9382.254,
+     "stage reports": 3062.2448
+    },
+    "hidden passed": 36,
+    "hidden total": 36,
+    "sessions": 2
+   }
+  ]
+ }
+}

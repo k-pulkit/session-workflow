@@ -1,0 +1,31 @@
+name: release
+on:
+  push:
+    tags: ['v*']
+
+jobs:
+  # A tag on a red commit makes no release.
+  test:
+    uses: ./.github/workflows/test.yml
+
+  release:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write  # gh release create
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: packages/session-ui/package-lock.json
+      - name: Build session-ui
+        run: npm ci && npm run build
+        working-directory: packages/session-ui
+      - name: Pack the zip, the wheel and its lock (fails on a personal path)
+        run: python3 scripts/release.py --version "$GITHUB_REF_NAME"
+      - name: Attach them to a GitHub Release
+        run: gh release create "$GITHUB_REF_NAME" "dist/session-workflow-$GITHUB_REF_NAME.zip" dist/*.whl dist/requirements.lock --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

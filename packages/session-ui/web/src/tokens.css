@@ -1,0 +1,116 @@
+/* The dashboard's one set of design tokens, for one column of cards
+   (Phase 9, the look of the README's first screenshots). Colours are "r g b" so
+   Tailwind can add alpha (bg-accent/10); tailwind.config.js maps every name here.
+   Light is warm cream with blue-green ink; dark is neutral grey. Pages use these, never a raw value. */
+:root {
+  /* Ground, surfaces, lines, text. */
+  --bg: 253 246 227;
+  --panel: 255 250 235;
+  --raised: 241 233 210;
+  --side: 245 238 219;
+  --rail: 233 226 205;
+  --sel: 227 238 239;
+  --status: 245 238 219;
+  --line: 221 214 193;
+  --line-strong: 201 193 169;
+  --seg: 236 228 205;
+  --ink: 7 54 66;
+  --ink-2: 61 84 92;
+  --muted: 86 107 114;
+  /* Accent and states. */
+  --accent: 27 101 158;
+  --accent-hover: 20 80 128;
+  --accent-soft: 227 238 239;
+  --accent-ink: 255 255 255;
+  --good: 86 100 0;
+  --warn: 127 93 0;
+  --bad: 176 42 42;
+  /* Step markers and step types. */
+  --m-todo: 138 130 104;
+  --m-focus: 27 101 158;
+  --m-done: 86 100 0;
+  --m-dropped: 165 66 12;
+  --t-hole: 160 38 98;
+  --t-build: 23 103 96;
+  --t-quick: 127 93 0;
+  --t-spike: 80 83 160;
+  /* Card kinds : pill background, then text. */
+  --k-why: 234 241 253; --k-why-ink: 29 95 209;
+  --k-decision: 243 238 252; --k-decision-ink: 107 63 196;
+  --k-core: 233 245 238; --k-core-ink: 30 122 69;
+  --k-risk: 253 240 231; --k-risk-ink: 180 72 15;
+  --k-data: 238 242 244; --k-data-ink: 63 90 107;
+  --k-yours: 255 246 217; --k-yours-ink: 122 90 0;
+  --k-note: 241 236 225; --k-note-ink: 92 86 76;
+
+  /* Two fonts: Inter for the UI, JetBrains Mono for ids, paths and code (both bundled). */
+  --font-sans: "Inter Variable", system-ui, -apple-system, "Segoe UI", Ubuntu, "Droid Sans", sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+
+  /* Type scale: 22 page title, 15 section and card title, 13 body, 12.5 controls, 12 small and meta, 11 labels and badges. */
+  --fs-title: 22px;
+  --fs-section: 15px;
+  --fs-body: 13px;
+  --fs-control: 12.5px;
+  --fs-small: 12px;
+  --fs-label: 11px;
+  /* Rendered markdown keeps its own reading size (set in Settings), and code its own. */
+  --read-size: 16px;
+  --code-size: 13.5px;
+  --code-line: 18px;
+
+  /* Spacing steps (the canvas uses 3 6 8 12 18 28). */
+  --sp-1: 3px;
+  --sp-2: 6px;
+  --sp-3: 8px;
+  --sp-4: 12px;
+  --sp-5: 18px;
+  --sp-6: 28px;
+
+  /* Radii: controls and rows, panels, pills. */
+  --r-ctl: 6px;
+  --r-panel: 8px;
+  --r-pill: 999px;
+
+  /* Reading column: about 80 characters of prose, the same on every doc tab. */
+  --doc-width: 58rem;
+  color-scheme: light;
+}
+.dark {
+  --bg: 31 31 31;
+  --panel: 38 38 39;
+  --raised: 48 48 50;
+  --side: 27 27 27;
+  --rail: 24 24 24;
+  --seg: 24 24 24;
+  --sel: 35 49 61;
+  --status: 27 27 27;
+  --line: 58 58 60;
+  --line-strong: 80 80 82;
+  --ink: 228 228 228;
+  --ink-2: 200 200 200;
+  --muted: 166 166 166;
+  --accent: 90 172 255;
+  --accent-hover: 133 194 255;
+  --accent-soft: 35 49 61;
+  --accent-ink: 13 27 42;
+  --good: 143 199 154;
+  --warn: 226 192 141;
+  --bad: 255 128 120;
+  --m-todo: 157 157 157;
+  --m-focus: 90 172 255;
+  --m-done: 143 199 154;
+  --m-dropped: 217 160 136;
+  --t-hole: 221 155 213;
+  --t-build: 95 208 182;
+  --t-quick: 226 211 160;
+  --t-spike: 179 181 255;
+  color-scheme: dark;
+  --k-why: 30 52 92; --k-why-ink: 168 199 250;
+  --k-decision: 56 40 92; --k-decision-ink: 205 186 245;
+  --k-core: 26 64 44; --k-core-ink: 150 214 170;
+  --k-risk: 80 44 20; --k-risk-ink: 245 180 140;
+  --k-data: 40 52 60; --k-data-ink: 176 198 212;
+  --k-yours: 70 58 16; --k-yours-ink: 240 214 140;
+  --k-note: 48 48 48; --k-note-ink: 190 190 190;
+}
