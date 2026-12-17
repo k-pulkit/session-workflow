@@ -18,11 +18,11 @@ There are two kinds of design. The **feature design** (`design/`, session-design
 
 | File | Only writer |
 |---|---|
-| `Plan.md`, `PlanDone.md`, `Session.md`, `Requirements.md` (optional) | session-plan; session-executor ticks the task lines of the step in focus |
+| `Plan.md`, `PlanDone.md`, `Session.md`, `Requirements.md` (optional) | session-plan; the tool ticks the tasks and the step from the reports (`task_done`, `done`, `closed`) |
 | `design/*` | session-design; in `design/decisions.md` whoever gets the user's answer writes it under `A:` |
 | `Journal.md` | append-only: any session skill appends its own boundary line in session-plan's format; nobody edits or reorders lines |
 | `Implementation.md` | session-design writes the design; session-executor the user's design of a `(pair)` task at its turn, the `Status:` line, pair marks, `### BUILD notes` and the reset at CLOSE (session-plan writes the empty scaffold once) |
-| `ImplementationDone.md` | session-executor, append at CLOSE |
+| `ImplementationDone.md` | the tool, at `closed` (session-executor when it hands the edit back) |
 | source/test files, `reference.md` | session-executor |
 | `<session>/lenses/*` | session-executor, session-debug (throwaway, never merged) |
 | `.claude/CLAUDE.md` (session index) | session-plan (first use); session-flow (archive moves and link fixes only) |
@@ -66,6 +66,6 @@ def extract_and_load(spark: SparkSession, entity: Entity) -> int: ...  # pair: r
 - Tests: `orders` with rows → count > 0; empty source → `EmptyExtract`; one bad entity of three → other two load, `ExtractFailed(["bad"])`.
 ```
 
-`Status:` is the one line that changes as the step moves: `SPEC answered`, `BUILD, N pair items open`, `BUILD, tests running`, `BUILD, debugging`, `REVIEW, batch 1 of N`, `REVIEW, last batch committed` (`pair`); `SPEC`, `BUILD, task 1.2`, `REVIEW`, `REVIEW, approved` (`batch`, `loop`). SPEC and `### Code` (one bullet per item, its `pair`/`agent` mark right after the symbol; code references with `path:line`, interface and data-shape snippets, test cases; never a `pair` item's body) are written before "go"; the only later addition is `### BUILD notes` (where the code landed, then the bug check) and `### Report` at REVIEW. session-design drafts it in `drafts/Implementation-<step>.draft.md` (starter, then full draft) and adds `### Approach` and `### Edge cases`; see its SKILL.md.
+`Status:` is the one line that changes as the step moves; the tool sets it from the reports (`go`, `task_done`, `done`, the last `commit` or `approved`): `SPEC answered`, `BUILD, N pair items open`, `BUILD, tests running`, `BUILD, debugging`, `REVIEW, batch 1 of N`, `REVIEW, last batch committed` (`pair`); `SPEC`, `BUILD, task 1.2`, `REVIEW`, `REVIEW, approved` (`batch`, `loop`). SPEC and `### Code` (one bullet per item, its `pair`/`agent` mark right after the symbol; code references with `path:line`, interface and data-shape snippets, test cases; never a `pair` item's body) are written before "go"; the only later addition is `### BUILD notes` (where the code landed, then the bug check) and `### Report` at REVIEW. session-design drafts it in `drafts/Implementation-<step>.draft.md` (starter, then full draft) and adds `### Approach` and `### Edge cases`; see its SKILL.md.
 
-**At `CLOSE`**, append it to `ImplementationDone.md` unchanged except for a date-stamped heading (`## 2026-10-15 — Phase 2 / Step 4 [build] — Per-entity JDBC extract`) and the final `Status:` (`REVIEW, last batch committed`, or `REVIEW, approved` outside `pair`), then reset `Implementation.md` to the scaffold. `ImplementationDone.md` is append-only and never read back by a skill. Its scaffold: `# Implementation — finalized\n\n_Approved-and-implemented designs are archived here as steps complete._`
+**At `CLOSE`** the tool does this on event `closed` (by hand only when it hands the edit back): append it to `ImplementationDone.md` unchanged except for a date-stamped heading (`## 2026-10-15 — Phase 2 / Step 4 [build] — Per-entity JDBC extract`) and the final `Status:` (`REVIEW, last batch committed`, or `REVIEW, approved` outside `pair`), then reset `Implementation.md` to the scaffold. `ImplementationDone.md` is append-only and never read back by a skill. Its scaffold: `# Implementation — finalized\n\n_Approved-and-implemented designs are archived here as steps complete._`

@@ -270,6 +270,7 @@ class Command(Base):
         session = make_session(repo, "feat/x")
         plan = session / "Plan.md"
         plan.write_text(plan.read_text().replace("batch", "loop").replace("the command\n", "the command\n  - [ ] 2.1 a\n  - [ ] 2.2 b\n"))
+        (session / "Journal.md").write_text("# Journal\n")
         (session / "design").mkdir()
         (session / "design" / "decisions.md").write_text("## Phase 2\nNone.\n")
 
@@ -280,10 +281,12 @@ class Command(Base):
         git("commit", "-q", "--allow-empty", "-m", "start")
         step = ("plan", "--step", "P2/S2", "--stage", "BUILD", "--event")
         self.assertIn("as one piece: tasks 2.1, 2.2", self.run_cmd(*step, "go", cwd=repo)[1])
-        self.assertIn("NOT OK (tasks_open)", self.run_cmd(*step, "done", cwd=repo)[1])
-        git("commit", "-q", "--allow-empty", "-m", "the step")
-        plan.write_text(plan.read_text().replace("[ ] 2.", "[x] 2."))
-        self.assertIn("ok · P2/S2 REVIEW", self.run_cmd(*step, "done", cwd=repo)[1])
+        # "done" ticks the open tasks itself, and writes the journal line from summary and tests.
+        out = self.run_cmd(*step, "done", "--summary", "a and b", "--tests", "4/4 tests", cwd=repo)[1]
+        self.assertIn("ok · P2/S2 REVIEW", out)
+        self.assertIn("Ticked 2.1, 2.2", out)
+        self.assertNotIn("[ ] 2.", plan.read_text())
+        self.assertRegex((session / "Journal.md").read_text(), r"code: Phase 2/Step 2 \[build\] done: a and b; 4/4 tests; mode loop\.")
 
     def test_go_at_build_still_needs_the_decision_page(self):
         out = self.run_cmd("plan", "--step", "P2/S2", "--stage", "BUILD", "--event", "go")[1]

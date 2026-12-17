@@ -182,15 +182,14 @@ def _build_state(mode, open_items, event="go", tasks=(), design_next=None):
     if mode != "pair":
         if tasks and mode == "loop":  # nobody reads the commits one by one, and each extra turn costs tokens
             return ([], f"Build the step as one piece: tasks {', '.join(tasks)}, each with its tests. Run the tests, reread the whole "
-                    "diff as a reviewer, make one commit, tick the tasks in Plan.md, and call with event=done.", ["done", "task_done", "fail"])
+                    "diff as a reviewer, call with event=done and summary and tests (the tool ticks the tasks and writes the journal line), then make one commit with them.", ["done", "task_done", "fail"])
         if tasks:
-            return ([], f"Build task {tasks[0]} with its tests; when they pass, tick it in Plan.md, commit, and call "
-                    "with event=task_done." + (" Then go on to the next task." if len(tasks) > 1 else ""),
+            return ([], f"Build task {tasks[0]} with its tests; when they pass, call with event=task_done (the tool ticks it), then commit the task with its tick." + (" Then go on to the next task." if len(tasks) > 1 else ""),
                     ["task_done", "fail"])
         if event == "task_done":
             return ([], "Every task is done. Run all tests, reread the whole step's diff as a reviewer, fix and commit what "
-                    "you find, then call with event=done.", ["done", "fail"])
-        return ([], "Build the step, run the tests and commit. Call again with event=done or fail.",
+                    "you find, then call with event=done and summary and tests (the tool writes the journal line); commit it with the step.", ["done", "fail"])
+        return ([], "Build the step and run the tests. Call again with event=done and summary and tests (the tool writes the journal line), or fail; then commit.",
                 ["done", "fail"])
     if design_next and event != "undo":
         return ([f"task_design ({design_next}, the user's)"],
@@ -211,18 +210,18 @@ def _build_state(mode, open_items, event="go", tasks=(), design_next=None):
                 events)
     if event == "undo":
         return ([], "Move undone (one level). If it re-opens an item, pass the new open_pair_items; "
-                "otherwise run the tests. Call again with event=done or fail.", ["move_done", "undo", "done", "fail"])
-    return ([], "No pair item is open. Run the tests. Call again with event=done or fail.",
+                "otherwise run the tests. Call again with event=done (with summary and tests) or fail.", ["move_done", "undo", "done", "fail"])
+    return ([], "No pair item is open. Run the tests. Call again with event=done and summary and tests (the tool ticks the tasks and writes the journal line), or fail.",
             ["move_done", "undo", "done", "fail"])
 
 
-CLOSE_MSG = ("Last batch committed. Write the Journal.md line, archive Implementation.md to "
-             "ImplementationDone.md and reset it, and check off the Plan.md step. "
-             "To practise on this step's code, point the user at cognitune "
-             "(npx cognitune <repo>, Changes view). When all of it is done, call again with event=closed.")
+CLOSE_MSG = ("Last batch committed. Ask the user to close the step; on their yes call with event=closed: the tool checks off "
+             "the step, archives Implementation.md and moves a finished phase. "
+             "To practise on this step's code, point the user at cognitune (npx cognitune <repo>, Changes view).")
 REPORT_MSG = ("One review for the whole step. Write ### Report in Implementation.md: what changed per task, how to try it, "
               "what to know (risks, what you decided). Call again with event=batch_ready.")
-CLOSE_MSG_AGENT = CLOSE_MSG.replace("Last batch committed", "The step is reviewed")
+CLOSE_MSG_AGENT = ("The step is reviewed. Call with event=closed: the tool checks off the step, archives Implementation.md "
+                   "and moves a finished phase. Commit those files with the next step's first commit.")
 CLOSE_WORK = ["journal_line", "implementation_archive", "plan_checkoff"]
 
 

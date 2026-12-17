@@ -15,7 +15,7 @@ One review for the whole step, whatever its size. Never split it yourself; the u
 ```
 
 2. Guides on: one cognitune guide for the whole step (topic `guides`).
-3. Report `batch_ready` (with `guide`, when guides are on), set `Status: REVIEW`.
+3. Report `batch_ready` (with `guide`, when guides are on).
 4. `batch`: show the report in chat and wait. A change the user asks for is a new commit; update the report. It is there already: say so, with the proof. "approved" → event `approved`; "do X, then it's approved" → do X, say in a line what changed, and go on. `loop`: show the report and go on.
 
 Run the "Try it" lines yourself before you write them.

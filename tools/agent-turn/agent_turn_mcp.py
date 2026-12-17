@@ -95,6 +95,8 @@ TOOLS = [
                 "stage": {"type": "string", "enum": ["PLAN", "SPEC", "BUILD", "REVIEW", "DEBUG", "CLOSE"], "description": "Its stage. Give it on the first call of a turn. PLAN, with no step, while planning."},
                 "event": {"type": "string", "description": "What just happened, for the stage rules (go, task_done, move_done, undo, done, fail, batch_ready, approved, commit, closed)."},
                 "more_batches": {"type": "boolean", "description": "With event commit: another batch is still to review, so the step stays at REVIEW."},
+                "summary": {"type": "string", "description": "With event done: what the step built, one sentence. The tool writes the journal line from it."},
+                "tests": {"type": "string", "description": "With event done: the test result, such as \"12/12 tests\"."},
                 "guide": {"type": "string", "description": "With event batch_ready, when the session has cognitune guides on: the guide link, or \"skip\" when the user said \"skip guide\"."},
                 "help": {"type": "string", "description": "Get the instructions for a topic again, or one this stage did not give (plan, spec, build, review, close, decisions, journal, ...). An unknown name lists them."},
                 "session": SESSION_PROP,
@@ -164,7 +166,7 @@ def tool_argv(name, a):
         argv.append("--list")
     if a.get("more_batches") is True:
         argv.append("--more-batches")
-    for key in ("step", "stage", "event", "guide"):
+    for key in ("step", "stage", "event", "guide", "summary", "tests"):
         if isinstance(a.get(key), str) and a[key]:
             argv += [f"--{key}", a[key]]
     if isinstance(a.get("help"), str) and a["help"]:

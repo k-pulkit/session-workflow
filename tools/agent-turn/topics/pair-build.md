@@ -1,6 +1,6 @@
 # BUILD (mode pair)
 
-Build what `### Code` and `### Tests` say, nothing more. Tasks in order: an `(agent)` task you build and tick; a `(pair)` task is first designed by the user (topic `pair-design`, at its turn, not before), then goes by their moves and is ticked when they close it.
+Build what `### Code` and `### Tests` say, nothing more. Tasks in order: an `(agent)` task you build; a `(pair)` task is first designed by the user (topic `pair-design`, at its turn, not before), then goes by their moves and is ticked when they close it.
 
 Build the `agent` items with their tests. For a designed `(pair)` task, write the tests the user named and leave each `pair` item as a signature stub. Tests red on a stub are expected, not a `fail`. Write `<session>/reference.md` (pair items, file map, concepts, a toy example that uses a different call than the item needs, doc links; never the item's logic). Then, for the `(pair)` items:
 
@@ -16,4 +16,4 @@ End each reply with `Next: say a move | explain | undo | next item` (only what a
 
 - The design turns out wrong or incomplete: stop, say what and where, report `redesign` (BUILD back to SPEC), hand to session-design. Do not design around it.
 - A test fails (not one that only waits on an open `pair` stub): `fail` → session-debug.
-- All items closed and tests pass: reread the whole diff as a reviewer (edge cases, missed callers, tests that assert the wrong thing), write what you found under `### BUILD notes`, then `done`.
+- All items closed and tests pass: reread the whole diff as a reviewer (edge cases, missed callers, tests that assert the wrong thing), write what you found under `### BUILD notes`, then report `done` with `summary` (one sentence) and `tests` (`12/12 tests`): the tool ticks the tasks and writes the journal line, which go into the last batch's commit.

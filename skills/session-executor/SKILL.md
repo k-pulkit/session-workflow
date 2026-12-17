@@ -28,7 +28,7 @@ A request unrelated to the step in focus gets the OFF-FLOW banner; if it would e
 
 ## CLOSE
 
-Every mode: topic `close` (record archived, one journal line, check-off, and at the phase's end a review by a separate reviewer). In `pair`, ask before the check-off. A trap came up that the user will meet again: print a cognitune card (front, back, file).
+Every mode: topic `close`. Report `done` with `summary` and `tests`, and `closed` at the end: the tool writes the journal line, ticks, archives and checks off. Do by hand only an edit it hands back. In `pair`, ask before `closed`. A trap came up that the user will meet again: print a cognitune card (front, back, file).
 
 ## Reviewing the user's own code
 
@@ -36,4 +36,4 @@ On request: read the diff and the code around it; ask toward each real issue (co
 
 ## Hard rule
 
-Edits source, tests, `reference.md`, `ImplementationDone.md` (append at CLOSE), and in `Implementation.md` only the user's design of a `(pair)` task (topic `pair-design`), the `Status:` line, pair marks, `### BUILD notes`, `### Report` and the reset at CLOSE. In Plan.md only the task markers of the step in focus, and its check-off as topic `close` says. Never `design/`. Never push, open an MR, switch branches or run AWS actions on your own.
+Edits source, tests, `reference.md`, an edit the tool hands back, and in `Implementation.md` only the user's design of a `(pair)` task (topic `pair-design`), pair marks, `### BUILD notes`, `### Report` and the reset at CLOSE. In Plan.md nothing but a split or dropped task. Never `design/`. Never push, open an MR, switch branches or run AWS actions on your own.

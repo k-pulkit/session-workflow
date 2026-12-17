@@ -1119,7 +1119,7 @@ test('the tools are registered in the prompt list from the start, with the desig
   expect(w.tools.map(t => t.name)).toEqual(['update_plan', 'wrap_up', 'note'])
   expect(w.tools.every(t => t.isDeferred === false)).toBe(true)
   const props = (i: number) => Object.keys(w.tools[i]!.inputSchema.properties as object)
-  expect(props(0)).toEqual(['items', 'now', 'done', 'advance', 'done_all', 'list', 'step', 'stage', 'event', 'more_batches', 'guide', 'help', 'session'])
+  expect(props(0)).toEqual(['items', 'now', 'done', 'advance', 'done_all', 'list', 'step', 'stage', 'event', 'more_batches', 'summary', 'tests', 'guide', 'help', 'session'])
   expect(props(1)).toEqual(['recap', 'next', 'tests', 'session'])
   expect(w.tools[1]!.inputSchema.required).toEqual(['recap', 'next'])
 })

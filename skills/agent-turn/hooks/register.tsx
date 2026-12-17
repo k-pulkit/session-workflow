@@ -86,7 +86,7 @@ let todos: Todo[] = []
 // update_plan carries only the stage (Phase 53, D1). Unset: agent-turn's items are kept.
 let appList: string | undefined
 // What agent-turn's update_plan keeps once the app's list is in use.
-const STAGE_ONLY = ['step', 'stage', 'event', 'more_batches', 'guide', 'list', 'help', 'session']
+const STAGE_ONLY = ['step', 'stage', 'event', 'more_batches', 'guide', 'summary', 'tests', 'list', 'help', 'session']
 let watchKey = ''
 let wfScript: string | null | undefined
 // Kept only once found: a script installed later is picked up by the next call.
@@ -263,6 +263,8 @@ function turnArgs(tool: string, a: Record<string, unknown>): string[] {
     ...flag('--stage', a.stage),
     ...flag('--event', a.event),
     ...flag('--guide', a.guide),
+    ...flag('--summary', a.summary),
+    ...flag('--tests', a.tests),
     ...flag('--topic', a.help),
     // Last, after `--`: an item may start with a dash.
     ...(strs(a.items).length ? ['--', ...strs(a.items)] : []),
@@ -782,6 +784,8 @@ export const register: Register = on => {
             stage: { type: 'string', enum: ['PLAN', 'SPEC', 'BUILD', 'REVIEW', 'DEBUG', 'CLOSE'], description: 'Its stage. Give it on the first call of a turn. PLAN, with no step, while planning.' },
             event: { type: 'string', description: 'What just happened, for the stage rules (go, task_done, move_done, undo, done, fail, batch_ready, approved, commit, closed).' },
             more_batches: { type: 'boolean', description: 'With event commit: another batch is still to review, so the step stays at REVIEW.' },
+            summary: { type: 'string', description: 'With event done: what the step built, one sentence. The tool writes the journal line from it.' },
+            tests: { type: 'string', description: 'With event done: the test result, such as "12/12 tests".' },
             guide: { type: 'string', description: 'With event batch_ready, when the session has cognitune guides on: the guide link, or "skip" when the user said "skip guide".' },
             help: { type: 'string', description: 'Get the instructions for a topic again, or one this stage did not give (plan, spec, build, review, close, decisions, journal, ...). An unknown name lists them.' },
             session: { type: 'string', description: 'The session name, whole (feature/rate-limit). Needed only when the folder does not settle on one.' },

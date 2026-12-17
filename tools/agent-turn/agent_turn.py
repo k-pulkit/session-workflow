@@ -701,6 +701,14 @@ def extras(args, state, session_dir):
         return out
     if rules.get("ok") and rules.get("message"):
         out.insert(0, rules["message"])
+    if rules.get("ok") and step and re.match(r"P\w+/S\w+$", step):
+        try:
+            import record
+            line = record.where(session_dir, step)
+            if line:
+                out.append(line)
+        except Exception:  # noqa: BLE001 - a hint only
+            pass
     plan_md = session_dir / "Plan.md"
     facts = plan_md_facts(plan_md, step)
     mode = facts.get("mode") or {"loop": "loop"}.get(facts.get("pace"), "pair")
@@ -909,7 +917,11 @@ def do_plan(args, state, mine, session_dir, cwd=None):
     early = jumped(state, step, stage, args.event, mode) if step and step_type(session_dir, step, args) == "build" else None
     if not early and step and stage == "BUILD" and mode == "batch" and not not_in_focus(session_dir, step, stage):
         early = lumped(state, session_dir, step, args.event)
+    kind = step_type(session_dir, step, args) if step else None
+    before = None if early or kind != "build" or not_in_focus(session_dir, step, stage) else record_before(session_dir, step, args.event, mode)
     state["rules"] = early or run_rules(session_dir, step, stage, args, cwd)
+    if before is not None:
+        record_after(session_dir, step, args, mode, state["rules"], before, cwd)
     if state["rules"].get("ok") and step and mode != "pair":
         try:  # which commits are the step's: a convenience for the review and the dashboard
             if args.event in (None, "go") and state["rules"].get("stage") == "BUILD":  # at "go", or the first report from BUILD; kept once set
@@ -934,6 +946,92 @@ def do_plan(args, state, mine, session_dir, cwd=None):
         # Step and stage are stored only once the rules accept them: a refused call keeps the last good
         # ones, so the banner never shows a stage the step is not in. An event can move it on (SPEC + go -> BUILD).
         state.update(step=step, stage=state["rules"].get("stage") or stage)
+
+
+# --- the record: files the tool writes from the agent's reports -------------
+
+def record_before(session_dir, step, event, mode):
+    """Ticks before the rules run, which count open tasks: "task_done" the task in progress, "done" every open one
+    (pair, loop; batch ticks one per task_done). Returns (Plan.md as it was, ids ticked, hand-back lines)."""
+    import record
+    plan = session_dir / "Plan.md"
+    text = plan.read_text(encoding="utf-8") if plan.exists() else None
+    which = "first" if event == "task_done" else "all" if event == "done" and mode != "batch" else None
+    if which is None or text is None:
+        return text, [], []
+    if which == "all" and mode == "pair":
+        import workflow_next
+        if (workflow_next._open_pair_items(session_dir, step) or 0) > 0:
+            return text, [], []  # "done" is refused while pair items are open: tick nothing
+    try:
+        ids, back = record.tick_tasks(session_dir, step, which)
+    except Exception as e:  # noqa: BLE001 - never block the report
+        ids, back = [], f"I could not tick the task in Plan.md ({e}). Do it yourself (topic plan-edits)."
+    return text, ids, [back] if back else []
+
+
+def record_after(session_dir, step, args, mode, rules, before, cwd):
+    """After the rules: the Status line, the journal line at "done", the close at "closed". Hand-backs join the message."""
+    import record
+    import workflow_next
+    text, ids, backs = before
+    event, now = args.event, rules.get("stage")
+    if not rules.get("ok"):
+        if ids and text is not None:
+            (session_dir / "Plan.md").write_text(text, encoding="utf-8")  # the rules refused: undo the ticks
+        return
+    said = [f"Ticked {', '.join(ids)} in Plan.md."] if ids else []
+    try:
+        path = notes_path(session_dir, step)
+        data = load_notes(path, step)
+        status = None
+        if event in ("go", "task_done", "move_done", "undo", "cause_found") and now == "BUILD":
+            items = workflow_next._open_pair_items(session_dir, step) or 0
+            tasks = workflow_next.open_tasks(session_dir, step)
+            status = (f"BUILD, {items} pair item{'' if items == 1 else 's'} open" if mode == "pair" and items
+                      else f"BUILD, task {tasks[0]}" if tasks else "BUILD")
+            if event in ("move_done", "undo") and mode == "pair":
+                data["moves"] = max(0, int(data.get("moves") or 0) + (1 if event == "move_done" else -1))
+                write_json(path, data)
+        elif event == "done" and now == "REVIEW":
+            status = "REVIEW"
+            summary, tests = (getattr(args, "summary", None) or "").strip(), (getattr(args, "tests", None) or "").strip()
+            if summary and tests:
+                import hook
+                repo = hook.step_status(session_dir, step)[1] or hook.plan_repo(session_dir / "Plan.md")
+                how = f"paired ({data.get('moves') or 0} moves)" if mode == "pair" and data.get("moves") else f"mode {mode}"
+                back = record.journal_line(session_dir, step, repo, summary, tests, how)
+                backs += [back] if back else []
+                said += [] if back else ["Journal line written."]
+                data.update(tests=tests, summary=summary)
+                write_json(path, data)
+            else:
+                backs.append("No journal line written: pass summary and tests with event done. Write it yourself now (topic close).")
+        elif event in ("commit", "approved", "batch_ready") and now == "CLOSE":
+            status = "REVIEW, last batch committed" if mode == "pair" else "REVIEW, approved"
+        elif event == "closed" and now == "CLOSE":
+            repo = step_repo(session_dir, step, cwd)
+            head = git_out(repo, "rev-parse", "--short", "HEAD")
+            base = data.get("base")
+            count = int(git_out(repo, "rev-list", "--count", f"{base}..HEAD") or 0) if base else 0
+            commits = (f"{count} commits {base}..{head}" if count > 1 else f"commit {head}") if head else ""
+            outcome = ", ".join(x for x in (data.get("tests") or "", commits) if x) or "done"
+            final = "REVIEW, last batch committed" if mode == "pair" else "REVIEW, approved"
+            back = record.archive(session_dir, step, final)
+            backs += [back] if back else []
+            moved = record.check_off(session_dir, step, outcome)
+            backs += [m for m in moved if m.startswith("I could not")]
+            said += (["Design archived to ImplementationDone.md."] if not back else []) + [m for m in moved if not m.startswith("I could not")]
+            if not moved or moved[0].startswith("The phase"):
+                said.insert(0, f"Step checked off: {outcome}.")
+        if status:
+            back = record.set_status(session_dir, step, status)
+            backs += [back] if back else []
+    except Exception as e:  # noqa: BLE001 - never block the report
+        backs.append(f"I could not update the session files ({e}). Do it yourself (topic close).")
+    extra = " ".join(said + backs)
+    if extra:
+        rules["message"] = (rules.get("message") or "") + " " + extra
 
 
 # --- notes ----------------------------------------------------------------
@@ -1329,6 +1427,8 @@ def build_parser():
     p.add_argument("--more-batches", action="store_true", help="rules, with --event commit: another batch still to review")
     p.add_argument("--topic", help="print the instructions for a topic (an unknown name lists them)")
     p.add_argument("--again", action="store_true", help="the chat was summarised: give the stage's instructions again")
+    p.add_argument("--summary", help="rules, with --event done: what the step built, one sentence (for the journal line)")
+    p.add_argument("--tests", help="rules, with --event done: the test result, e.g. \"12/12 tests\"")
     p.add_argument("--guide", help="rules, with --event batch_ready: the batch's cognitune guide link, or \"skip\"")
 
     w = sub.add_parser("wrap", parents=[common], help="the end of a turn that waits on the user")
