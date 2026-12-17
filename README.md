@@ -23,10 +23,10 @@ Works in Claude Code, Codex, Cursor and GitHub Copilot.
 
 You need Python 3.9 or newer and git. The dashboard also needs Node 20 or newer.
 
-**1. Install** the latest release, v1.1.3, with [uv](https://docs.astral.sh/uv/getting-started/installation/):
+**1. Install** the latest release, v1.1.4, with [uv](https://docs.astral.sh/uv/getting-started/installation/):
 
 ```bash
-uv tool install --python 3.12 https://github.com/k-pulkit/session-workflow/releases/download/v1.1.3/session_workflow-1.1.3-py3-none-any.whl
+uv tool install --python 3.12 https://github.com/k-pulkit/session-workflow/releases/download/v1.1.4/session_workflow-1.1.4-py3-none-any.whl
 session-workflow install --targets all --dashboard
 ```
 
@@ -50,7 +50,7 @@ Then start a new chat. The installer zips every file before it overwrites it, an
 [Releases page](https://github.com/k-pulkit/session-workflow/releases/latest):
 
 ```bash
-uv tool install --reinstall --python 3.12 https://github.com/k-pulkit/session-workflow/releases/download/v1.1.3/session_workflow-1.1.3-py3-none-any.whl
+uv tool install --reinstall --python 3.12 https://github.com/k-pulkit/session-workflow/releases/download/v1.1.4/session_workflow-1.1.4-py3-none-any.whl
 session-workflow install --targets all --dashboard
 ```
 
@@ -62,8 +62,8 @@ one you edited is zipped first (`~/.claude/backups/`, `~/.agents/backups/`).
 <details>
 <summary>Other ways to install</summary>
 
-- **Check the download first:** `pip install --require-hashes -r https://github.com/k-pulkit/session-workflow/releases/download/v1.1.3/requirements.lock` pins every package by its hash.
-- **From a clone:** `git clone --branch v1.1.3 https://github.com/k-pulkit/session-workflow`, then `python3 scripts/install.py --targets all --dashboard` in it.
+- **Check the download first:** `pip install --require-hashes -r https://github.com/k-pulkit/session-workflow/releases/download/v1.1.4/requirements.lock` pins every package by its hash.
+- **From a clone:** `git clone --branch v1.1.4 https://github.com/k-pulkit/session-workflow`, then `python3 scripts/install.py --targets all --dashboard` in it.
 - **Without Python packages:** the zip on the [Releases page](https://github.com/k-pulkit/session-workflow/releases/latest) has the same installer.
 - **`session-workflow` not found** after `uv tool install`: run `uv tool update-shell`, then open a new terminal.
 
