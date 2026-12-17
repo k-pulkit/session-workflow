@@ -135,7 +135,7 @@ class Flow(unittest.TestCase):
         (s / "Journal.md").write_text("# Journal — demo\n")
         (s / "design" / "decisions.md").write_text("## Phase 1\nNone.\n")
         tool = Path(__file__).resolve().parent / "agent_turn.py"
-        env = {**os.environ, "HOME": str(root), "SESSION_WORKFLOW_HOME": str(root / ".sw")}
+        env = {**os.environ, "HOME": str(root / "home"), "SESSION_WORKFLOW_HOME": str(root / ".sw")}  # not the project: home is never searched
 
         def run(*a):
             r = subprocess.run([sys.executable, str(tool), "plan", "--session", "demo", "--conversation", "c",
